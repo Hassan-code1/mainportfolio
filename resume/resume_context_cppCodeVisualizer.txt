@@ -1,0 +1,88 @@
+================================================================================
+C++ CODE VISUALIZER & SANDBOXED EXECUTION TRACER
+================================================================================
+
+1. OVERVIEW
+--------------------------------------------------------------------------------
+- Description: Educational, full-stack C++ execution visualizer and sandboxed tracing workbench. Combines a Python/GDB semantic execution tracer, a Docker-isolated Node.js/Express 5 execution API, and a Next.js 16 / React 19 frontend featuring a live CodeMirror 6 editor and an interactive data-structure visualization canvas.
+- Problem Solved: Removes the "black box" of C++ program execution and STL memory behavior by turning raw GDB runtime state into deterministic, step-by-step visual replays with plain-language explanations; safely compiles and traces untrusted user-submitted C++ code inside resource-capped, network-disabled Docker containers.
+- Tech Stack:
+  - Tracing Engine: Python 3, GDB (batch mode, Python API & libstdc++ pretty-printers), g++ (-g -O0)
+  - Backend API: Node.js, Express.js 5, CORS, Child Process (`spawn` / `execSync`), Node `crypto` / `fs`
+  - Sandbox & Infrastructure: Docker (Ubuntu 22.04 non-root worker image), Linux capabilities (`--cap-drop=ALL`, `--cap-add=SYS_PTRACE`), ulimits, read-only bind mounts
+  - Frontend: Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, CodeMirror 6 (`@uiw/react-codemirror`, `@codemirror/lang-cpp`), CSS design tokens
+  - Testing: `tsx` unit tests (trace reducer & canvas state), Python GDB tracer test suite (`m1_prototype/run_tests.py` covering basic flow, recursion, containers, stdin, segfaults, and fork bombs)
+
+2. MAIN FEATURES
+--------------------------------------------------------------------------------
+- Live C++ Code Editor & Execution Highlighting: CodeMirror 6 editor with C++ syntax highlighting, line wrapping, and a custom `StateEffect`/`StateField` active-line decoration that highlights and auto-scrolls to the currently executing source line.
+- Sandboxed Compile & Trace Pipeline: Accepts user-submitted C++ code and custom `stdin` via `POST /execute`, compiles with `g++ -g -O0`, executes under `gdb --batch -x tracer.py`, and returns a structured, bounded JSON trace envelope with stdout/stderr and execution metadata.
+- Deterministic Forward & Backward Step Replay: Event-driven trace reducer (`scrubTrace`) replays variable deltas (`changed` and `deleted`), direct state snapshots, call stacks, and stdout/stderr with an in-memory history cache for instant scrubbing.
+- Interactive Data-Structure Visualization Canvas: Infinite pan-and-zoom canvas (`0.2x–3.0x` zoom, fit-all, reset viewport) with draggable variable cards, collapse/hide toggles, selection, undo/redo history, annotations, fullscreen mode, and a variable navigator modal.
+- Specialized C++ & STL Visualizers: Registry-based renderer architecture supporting scalars, pointers (`address` & dereferenced `pointsTo`), fixed arrays/`std::array`, `std::vector`, `std::stack`, `std::queue`, `std::deque`, `std::priority_queue` (heap), `std::list`/`std::forward_list`, `std::map`/`std::unordered_map`/`std::multimap`, `std::set`/`std::unordered_set`/`std::multiset`, `std::pair`/`std::tuple`, trees, graphs, and a generic fallback for unsupported/custom structs.
+- Scope Tracking & Plain-Language Explanations: Computes per-step `changed` and `deleted` variables to remove out-of-scope entries, classifies event types (`init`, `assignment`, `container_mutation`, `loop_iteration`, `branch`, `call`, `return`, `output`, `error`), and generates human-readable step explanations.
+- Runtime Signal & Error Handling: Detects fatal runtime signals (`SIGSEGV`, `SIGFPE`, `SIGABRT`, `SIGILL`, `SIGBUS`) during GDB stepping, extracts compilation failures, and displays structured errors and timeouts directly in the workspace UI.
+
+3. TECHNICAL HIGHLIGHTS
+--------------------------------------------------------------------------------
+- Hardened Docker Execution Sandbox: Runs every submission in an ephemeral `--rm` non-root Ubuntu 22.04 container (`sandboxuser`) with `--network=none`, `--cap-drop=ALL`, `--cap-add=SYS_PTRACE` (minimum needed for GDB), `--memory=256m`, `--cpus=1.0`, `--pids-limit=64`, `--ulimit nofile=64:64`, `--ulimit fsize=10000000` (~10MB), and read-only bind mounts (`:ro`) for `main.cpp`, `tracer.py`, and `stdin.txt`.
+- Bounded Execution & Zombie Cleanup: Enforces a 10-second wall-clock timeout (`TIMEOUT_MS = 10000`) and a 5MB stdout safety cap in Node.js, paired with forced `docker rm -f` container termination and temp-directory removal on completion, timeout, or overflow to prevent fork bombs and orphaned containers.
+- GDB Pretty-Printer Normalization & Guardrails: Skips internal STL/libc frames (`skip -rfu ^std::`, `skip -rfu ^__`, `/usr/*`, `/lib/*`), simplifies verbose GCC type names (`std::__cxx11::basic_string` -> `std::string`, strips allocator/hash/comparator boilerplate), guards against infinite loops/deep nesting (`depth > 8`, array preview cap of 100 elements), and caps traces at `MAX_STEPS = 5000` and `MAX_JSON_SIZE = 2MB`.
+- Versioned Trace Contract & Delimited IPC: Worker emits structured JSON between `===TRACE_START===` and `===TRACE_END===` markers containing `version`, `metadata` (`total_steps`, `exit_code`, `execution_time_ms`, `stdout`, `stderr`, `error`), and `events` (`step`, `eventType`, `location`, `statement`, `func`, `callStack`, `changed`, `deleted`, `state`, `explanation`, `stdout`, `stderr`).
+- Editorial Design-System Architecture: Tokenized light/dark theming in Tailwind CSS v4 with CSS custom properties (`Instrument Sans`, `IBM Plex Mono`, `Newsreader`), documented accessibility standards, component API contracts, and explicit frontend state machines (`idle`, `queued`, `compiling`, `tracing`, `completed`, `partial`, `failed`, `timed_out`, `cancelled`).
+
+4. RESUME BULLETS — SDE / SOFTWARE ENGINEER
+--------------------------------------------------------------------------------
+- Built a full-stack C++ execution visualizer combining a Python/GDB tracing engine, a Docker-isolated Node.js/Express 5 API, and a Next.js 16 / React 19 interactive workspace.
+- Engineered a GDB Python semantic tracer that skips STL/libc internals, normalizes complex GCC types and libstdc++ pretty-printers, tracks variable scope deletions, and emits bounded JSON execution traces (capped at 5,000 steps / 2MB).
+- Hardened untrusted code execution with ephemeral non-root Docker containers enforcing `--network=none`, `--cap-drop=ALL` (adding only `SYS_PTRACE`), `256MB` RAM, `1.0` vCPU, `64` PIDs, file-size ulimits, read-only volume mounts, and 10-second forced cleanup.
+- Designed a versioned trace replay engine in TypeScript supporting both snapshot and delta (`changed`/`deleted`) state reconstruction with an in-memory history cache for instant forward/backward stepping.
+- Created a modular renderer registry visualizing 12+ C++ and STL data structures (vectors, arrays, maps, sets, stacks, queues, deques, heaps, linked lists, pointers, pairs/tuples, trees, graphs) on an interactive pan-and-zoom canvas.
+
+5. RESUME BULLETS — BACKEND / SYSTEMS DEVELOPER
+--------------------------------------------------------------------------------
+- Developed a Node.js/Express 5 REST API (`POST /execute`) that orchestrates isolated `g++` compilation and `gdb --batch` tracing inside ephemeral per-request Docker containers using cryptographic run IDs and read-only bind mounts.
+- Implemented defense-in-depth container sandboxing with dropped Linux capabilities, disabled networking, PID/memory/CPU/file-descriptor/file-size limits, 5MB stdout caps, and a 10s wall-clock timeout with forced `docker rm -f` process-tree cleanup.
+- Built a Python GDB automation engine capturing per-step locals, call stacks, redirected `stdin`/`stdout`/`stderr`, and fatal POSIX signals (`SIGSEGV`, `SIGFPE`, `SIGABRT`, `SIGILL`, `SIGBUS`) into structured, delimited JSON payloads.
+- Resolved GDB pretty-printer hangs on uninitialized STL containers (such as `std::map` and `std::stack`) by adding recursion depth guards (`depth <= 8`), element bounds, and frame-skipping rules.
+- Designed a versioned execution trace schema defining job lifecycle states, error envelopes, partial/truncated trace semantics, and out-of-scope variable deletions.
+
+6. RESUME BULLETS — FRONTEND DEVELOPER
+--------------------------------------------------------------------------------
+- Built an accessible Next.js 16, React 19, TypeScript, and Tailwind CSS v4 programming workbench using CSS variable design tokens and custom typography (`Instrument Sans`, `IBM Plex Mono`, `Newsreader`).
+- Integrated CodeMirror 6 with C++ syntax highlighting and a custom `StateEffect`/`StateField` decoration extension that highlights and scrolls to the active executing source line in sync with trace playback.
+- Engineered an interactive visualization canvas (`useCanvasState`) supporting cursor-centered zoom (`0.2x–3.0x`), panning, fit-all bounds calculation, draggable variable cards, collapse/hide controls, annotations, and undo/redo history.
+- Implemented a polymorphic `RendererRegistry` mapping normalized C++ trace types to dedicated visualizers for vectors, maps, sets, stacks, queues, deques, priority queues, linked lists, pointers, pairs/tuples, trees, graphs, and fallback structs.
+- Developed a deterministic TypeScript trace reducer (`scrubTrace`) with in-memory snapshot caching and structured error boundaries to cleanly surface compiler diagnostics and sandbox timeouts.
+
+7. RESUME BULLETS — FULL STACK DEVELOPER
+--------------------------------------------------------------------------------
+- Architected and delivered an end-to-end C++ code visualization platform spanning a GDB/Python execution tracer, a containerized Express 5 API, and a React 19 / Next.js 16 interactive frontend.
+- Connected live browser-based C++ editing and `stdin` input to a backend Docker compilation/tracing pipeline, hydrating real-time step playback, variable inspection, call stacks, and program output from structured JSON traces.
+- Designed a clean trust boundary and versioned JSON contract between the untrusted C++ execution worker, the orchestration API, and the deterministic client-side visualization layer.
+- Maintained automated unit tests for client-side trace replay and canvas state (`tsx`) alongside GDB prototype test programs covering basic control flow, recursion, STL containers, `stdin`, segmentation faults, and fork bombs.
+
+8. OTHER RELEVANT ROLES (SECURITY / DEVTOOLS / INFRASTRUCTURE)
+--------------------------------------------------------------------------------
+- Designed a minimal-privilege Linux container image (`ubuntu:22.04`, non-root `sandboxuser`, no copied app source) using runtime `:ro` bind mounts to isolate arbitrary C++ compilation and debugging.
+- Implemented anti-abuse execution guardrails mitigating fork bombs (`--pids-limit=64`), disk exhaustion (`--ulimit fsize=10000000`), FD exhaustion (`--ulimit nofile=64:64`), memory exhaustion (`--memory=256m`), network exfiltration (`--network=none`), and infinite loops (`MAX_STEPS=5000`, `10s` timeout).
+- Authored engineering governance, accessibility guidelines, security-boundary rules, component API contracts, and a design-system token specification before scaling frontend implementation.
+
+9. SKILLS & ATS KEYWORDS
+--------------------------------------------------------------------------------
+- Programming Languages: C++ (g++), TypeScript, JavaScript (Node.js), Python 3, HTML5, CSS3
+- Backend & APIs: Node.js, Express.js 5, REST APIs, Child Process Spawning, JSON Schema Contracts, IPC Delimited Streaming
+- Frontend & UI: Next.js 16 (App Router), React 19, Tailwind CSS v4, CodeMirror 6, CSS Custom Properties, Design Systems, Responsive UI, Accessibility (a11y)
+- Debugging & Systems: GDB (GNU Debugger), GDB Python API, libstdc++ Pretty-Printers, ELF Debug Symbols (`-g -O0`), POSIX Signals (`SIGSEGV`, `SIGFPE`, `SIGABRT`, `SIGILL`, `SIGBUS`), Scope & Call-Stack Inspection, Delta State Reconstruction
+- Security & Containers: Docker, Ubuntu 22.04, Non-Root Containers, Linux Capabilities (`--cap-drop=ALL`, `SYS_PTRACE`), Resource Limits (cgroups/ulimits), Read-Only Bind Mounts, Untrusted Code Sandboxing
+- Data Structures Visualized: Arrays, Vectors, Stacks, Queues, Deques, Priority Queues (Heaps), Linked Lists, Maps, Sets, Pairs/Tuples, Pointers, Trees, Graphs
+- Testing & Tooling: `tsx`, ESLint, Python Test Harnesses, Semantic Trace Verification
+
+10. LINKS & REFERENCES
+--------------------------------------------------------------------------------
+- Live Deployment: <add live deployment URL>
+- GitHub Repository: <add repository URL>
+- Developer Profile: <add LinkedIn/portfolio URL>
+
+Note: Current facts are sourced directly from repository files (`api/server.js`, `api/worker.Dockerfile`, `m1_prototype/tracer.py`, `frontend/package.json`, `frontend/src/features/trace/*`, `frontend/src/components/workspace/*`, and `temp/what_is_done.md`). No fabricated latency or throughput benchmarks are included.
+================================================================================

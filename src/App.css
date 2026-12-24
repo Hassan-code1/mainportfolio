@@ -2,9 +2,9 @@
     background-color: var(--bg-primary);
     display: flex;
     flex-direction: column;
-    width: 100vw;
+    width: 100%;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
     position: relative;
 }
 
@@ -14,11 +14,23 @@
     background-image: 
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: fixed;
+    inset: -12%;
     z-index: 0;
     pointer-events: none;
+    will-change: transform;
+}
+
+/* GPU camera stage helper */
+[data-camera-frame] {
+    will-change: transform, opacity;
+}
+
+@keyframes preloaderSlide {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(200%);
+    }
 }

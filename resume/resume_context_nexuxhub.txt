@@ -1,0 +1,71 @@
+NEXUSHUB — MULTI-TENANT COLLABORATION & WORKSPACE PLATFORM
+
+1. OVERVIEW
+- Description: NexusHub is an open-source, multi-tenant collaboration SaaS platform built in a Turborepo monorepo. It provides a secure, role-based workspace foundation designed to unify team communication, collaborative documentation, project management, and AI-powered workflows.
+- Problem Solved: Eliminates repetitive security boilerplate and multi-tenant isolation pitfalls in collaborative SaaS apps by providing production-oriented dual-token JWT authentication with refresh-token rotation, Redis-backed brute-force protection, atomic workspace provisioning, and fine-grained workspace-scoped RBAC out of the box.
+- Tech Stack: TypeScript, Node.js, Express 5, Next.js 16 (App Router), React 19, PostgreSQL 15, Prisma ORM 7 (`@prisma/adapter-pg`), Redis 7 (`ioredis`), RabbitMQ 3 (Docker infrastructure), Turborepo, pnpm 11, Tailwind CSS v4, Shadcn UI / Radix UI, Zustand 5, React Hook Form, Zod 4, Axios, Nodemailer (Brevo SMTP), Winston, Morgan, Docker Compose.
+
+2. MAIN FEATURES
+- Dual-Token Authentication & Session Rotation: Issues short-lived access JWTs (15 min) paired with long-lived refresh JWTs (7 days) stored in PostgreSQL and delivered via `HttpOnly`, `SameSite=Strict`, `Secure` (production) cookies; enforces single-use refresh token rotation on every renewal.
+- OTP-Based Password Recovery: Generates cryptographically secure 6-digit OTPs (`crypto.randomInt`) with 15-minute expiry, delivers transactional HTML emails via Nodemailer/Brevo SMTP, returns unified HTTP 200 responses to prevent email enumeration, and revokes all active sessions upon reset.
+- Distributed Rate Limiting: Protects auth endpoints (`register`, `login`, `forgot-password`, `reset-password`, `refresh`) with a Redis-backed sliding-window limiter (`5 req / 15 min` per IP, RFC 6585 headers) and guards invite generation with an in-memory limiter (`10 req / 15 min` per IP).
+- Multi-Tenant Workspaces & RBAC: Supports workspace creation, listing via membership junction queries, `ADMIN`-only deletion, and a reusable `requireRole` middleware factory enforcing `ADMIN`, `MEMBER`, and `GUEST` permissions per workspace.
+- Signed Invite Link System: Generates 7-day shareable JWT invite links signed with a dedicated `INVITE_SECRET` and provides an idempotent `upsert` join flow with seamless login redirect preservation (`/login?redirect=/invite/<token>`).
+- Silent Client-Side Token Refresh: Axios response interceptor automatically intercepts HTTP 401 responses, rotates tokens via `/api/auth/refresh`, retries the original request once without interrupting the user, and cleans up session state on failure.
+- Relational Multi-Tenant Data Schema: Defines a 14-model PostgreSQL schema via Prisma 7 covering users, workspaces, memberships, channels, messages, attachments, tasks, documents, sessions, notifications, subscriptions, payments, AI usage logs, and file metadata.
+- Discord-Inspired Dark Workspace UI: Delivers a responsive Next.js 16 + Tailwind CSS v4 interface with a 3-panel layout shell, animated active-pill and squircle workspace switcher sidebar, protected dashboard routing, and dedicated auth and invite acceptance pages.
+
+3. TECHNICAL HIGHLIGHTS
+- Secret & Blast-Radius Isolation: Separates signing secrets for access tokens (`JWT_SECRET`), refresh tokens (`REFRESH_SECRET`), and workspace invites (`INVITE_SECRET`), validating every secret (`min(32)` chars) and environment variable at startup via Zod fail-fast parsing (`config/env.ts`).
+- Pure-JS PostgreSQL Driver Adapter: Configures a singleton Prisma 7 client with `@prisma/adapter-pg` (replacing the default Rust query-engine binary with `pg`) and executes a startup DB handshake (`verifyDatabaseConnection`) that hard-exits if PostgreSQL is unreachable.
+- Atomic Multi-Tenant Transactions: Wraps workspace creation in `prisma.$transaction` to insert the `Workspace` (with a collision-resistant slug suffixed by `crypto.randomBytes(3)`) and the creator's `ADMIN` `WorkspaceMember` record atomically, preventing orphaned workspaces.
+- Composite-Key RBAC Lookups: `requireRole(allowedRoles)` authorizes workspace routes via a single-row lookup against the composite primary key `(workspace_id, user_id)` on `WorkspaceMember`, rejecting non-members and under-privileged roles with HTTP 403.
+- Monorepo Type Sharing & Interceptor Loop Guards: Shares domain contracts (`User`, `Workspace`, `InviteTokenPayload`, `WorkspaceMemberRole`) from `@nexushub/types` across `apps/api` and `apps/web`; guards Axios 401 retries with a custom `_retry` flag and protects client-only `localStorage` reads against SSR/hydration mismatches.
+- Observability & Production Hardening: Pipes Morgan HTTP request logs into Winston structured logging, secures headers with Helmet and credentialed CORS, validates request bodies with Zod middleware returning field-level HTTP 400 errors, and redacts stack traces in production inside the global error handler.
+
+4. RESUME BULLETS — SOFTWARE ENGINEER (SDE)
+- Architected a full-stack, multi-tenant SaaS collaboration platform in a Turborepo + pnpm monorepo (Next.js 16, Express 5, TypeScript, PostgreSQL 15, Redis 7) with shared domain types across frontend and backend packages.
+- Engineered a dual-token JWT authentication system featuring 15-minute access tokens, 7-day `HttpOnly` `SameSite=Strict` refresh cookies, PostgreSQL session tracking, and single-use refresh token rotation to limit token-theft exposure.
+- Implemented workspace-scoped Role-Based Access Control (RBAC) using a higher-order Express middleware factory performing single-row composite-key lookups (`workspace_id`, `user_id`) and atomic `prisma.$transaction` provisioning.
+- Built a resilient OTP password recovery pipeline using `crypto.randomInt`, Nodemailer/Brevo SMTP, anti-enumeration HTTP responses, and full cross-device session revocation upon password reset.
+- Developed a silent HTTP 401 token-refresh interceptor in Axios with loop-prevention guards, enabling uninterrupted user sessions across protected Next.js App Router dashboards and JWT invite flows.
+
+5. RESUME BULLETS — BACKEND DEVELOPER
+- Designed and built a modular Express 5 + TypeScript REST API featuring Zod request/environment validation, Helmet security headers, credentialed CORS, Winston + Morgan structured logging, and production stack-trace redaction.
+- Modeled a 14-table relational PostgreSQL schema with Prisma ORM 7 (`@prisma/adapter-pg`), incorporating composite primary keys, named self/dual relations, soft deletes on messages, and cascading foreign keys for multi-tenant integrity.
+- Integrated a Redis-backed sliding-window rate limiter (`ioredis` + `rate-limit-redis`, 5 req / 15 min per IP) across authentication endpoints to enforce persistent, cross-instance brute-force protection with RFC 6585 headers.
+- Implemented cryptographically isolated JWT invite links using a dedicated `INVITE_SECRET` (7-day expiry) and an idempotent Prisma `upsert` join endpoint, eliminating duplicate-membership race conditions.
+- Configured fail-fast startup reliability by enforcing Zod environment schemas (`min(32)` char secrets), verifying database connectivity before binding the HTTP port, and exposing a load-balancer-ready `/api/health` liveness probe.
+
+6. RESUME BULLETS — FRONTEND DEVELOPER
+- Built a responsive multi-tenant SaaS frontend with Next.js 16 (App Router), React 19, TypeScript, and Tailwind CSS v4, featuring a Discord-inspired 3-panel dark UI shell and animated workspace switcher sidebar.
+- Implemented client-side auth and workspace state management using Zustand 5 stores consuming shared `@nexushub/types` contracts, paired with SSR hydration guards (`isMounted` and `typeof window !== 'undefined'`).
+- Engineered an Axios HTTP client (`withCredentials: true`) with request interceptors for Bearer JWT injection and response interceptors for automatic 401 silent token refresh with `_retry` loop protection.
+- Developed protected route groups for auth (`login`, `register`, `forgot-password`, `reset-password`), dashboard access, and `/invite/[token]` onboarding with automatic `?redirect=` return-URL preservation.
+- Utilized React Hook Form, Zod 4, Shadcn UI / Radix UI primitives, and Lucide icons to construct accessible, type-safe form workflows and clear loading/success/error states across all user journeys.
+
+7. RESUME BULLETS — FULL STACK DEVELOPER
+- Built an end-to-end multi-tenant workspace platform from scratch using Next.js 16, Express 5, TypeScript, PostgreSQL 15, Prisma 7, Redis 7, and Docker Compose inside a Turborepo monorepo.
+- Delivered complete authentication and onboarding lifecycles across the stack, connecting React Hook Form UIs and Zustand stores to rate-limited Express APIs, bcrypt hashing, PostgreSQL sessions, and Brevo SMTP OTP delivery.
+- Engineered an end-to-end workspace invitation flow linking `ADMIN`-only JWT link generation on the backend to a stateful Next.js `/invite/[token]` acceptance page with idempotent membership creation and automatic sidebar refresh.
+- Eliminated frontend-backend contract drift by centralizing TypeScript interfaces and role enums inside a shared `@nexushub/types` workspace package compiled alongside both applications.
+- Provisioned local multi-service infrastructure with Docker Compose (PostgreSQL 15, Redis 7, and RabbitMQ 3 with management UI), streamlining developer onboarding and full-stack integration testing.
+
+8. OTHER RELEVANT ROLES — SYSTEMS / DEVOPS / CLOUD INFRASTRUCTURE
+- Containerized backing infrastructure via Docker Compose (PostgreSQL 15 Alpine with named volume persistence on port 5433, Redis 7 Alpine, and RabbitMQ 3 Management Alpine) to mirror production-style service boundaries locally.
+- Established fail-fast runtime configuration and observability pipelines using Zod-validated startup environment schemas, pre-listen PostgreSQL health handshakes, HTTP liveness endpoints (`/api/health`), and Winston log streaming.
+- Applied defense-in-depth security controls across network, auth, and storage layers: isolated signing keys, `HttpOnly`/`SameSite=Strict` cookies, Redis-backed distributed rate limiting, bcrypt hashing (cost 12/10), Helmet headers, and production error redaction.
+- Designed the monorepo build pipeline with Turborepo and pnpm workspaces (`apps/*`, `packages/*`), separating API bundling (`tsup`/`tsx`), Next.js compilation, and shared TypeScript packages.
+
+9. SKILLS & ATS KEYWORDS
+- Programming Languages: TypeScript, JavaScript, SQL, HTML5, CSS3
+- Backend & API: Node.js, Express 5, RESTful API Design, JWT (Access/Refresh Rotation), bcrypt, Zod Validation, Nodemailer (SMTP), Winston, Morgan, Helmet, CORS, Middleware Architecture, RBAC
+- Frontend: Next.js 16 (App Router), React 19, Tailwind CSS v4, Shadcn UI, Radix UI, Zustand 5, React Hook Form, Axios Interceptors, Lucide Icons, Responsive UI, SSR Hydration Safety
+- Database & Caching: PostgreSQL 15, Prisma ORM 7 (`@prisma/adapter-pg`), Redis 7 (`ioredis`), `rate-limit-redis`, Relational Schema Modeling, Composite Primary Keys, ACID Transactions, Cascading Deletes, Migrations
+- DevOps, Monorepo & Tools: Turborepo, pnpm Workspaces, Docker, Docker Compose, RabbitMQ 3 (provisioned), Brevo SMTP, Git, GitHub, tsup, tsx, ESLint
+- Core Concepts & ATS Keywords: Multi-Tenant SaaS Architecture, Role-Based Access Control (RBAC), Token Rotation, Distributed Rate Limiting, Defense-in-Depth Security, Anti-Enumeration, Idempotent APIs, Monorepo Architecture, Full-Stack Development
+
+10. LINKS
+- GitHub: https://github.com/Hassan-code1/NexusHub.git
+- Live Deployment: Not publicly deployed (Active development; local setup via Docker Compose + `pnpm dev`)
+- Documentation: Available in repository (`Readme.md`, `API_DOCUMENTATION.md`, `NEXUSHUB_TRANSFORMATION_PLAN.md`, and inline JSDoc comments)

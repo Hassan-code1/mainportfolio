@@ -1,0 +1,149 @@
+================================================================================
+QUEUE CURE '26 — RESUME CONTEXT & TECHNICAL DOSSIER
+================================================================================
+
+1. OVERVIEW
+--------------------------------------------------------------------------------
+- Description: A high-performance, event-driven clinic queue management system
+  providing dual-screen real-time synchronization between a Receptionist Command
+  Center and a Patient Waiting Room TV Display with sub-100ms latency.
+- Problem Solved: Eradicates the chaotic "paper slip and verbal shouting" era in
+  high-volume outpatient clinics, eliminating 2-to-3 hour blind wait times through
+  transparent, real-time queue visibility and algorithmic wait-time predictions.
+- Tech Stack:
+  * Backend: Node.js (v18+), Express.js (v5), Socket.io (v4), node-cron
+  * Database & ORM: PostgreSQL (Supabase), Prisma ORM (v7), @prisma/adapter-pg, pg.Pool
+  * Frontend: React (v19), Vite (v8), React Router DOM (v7), Tailwind CSS (v3)
+  * Language: TypeScript (strict end-to-end typing across APIs, models, and UI)
+  * Benchmarking: Autocannon, custom Socket.io latency and concurrency harnesses
+
+
+2. MAIN FEATURES
+--------------------------------------------------------------------------------
+- Dual-Screen Real-Time Sync: Sub-second bidirectional state updates between staff
+  controls and ambient patient TV monitors powered by Socket.io pub/sub broadcasts.
+- Dynamic Wait-Time Prediction: Predictive engine estimating patient wait times
+  via an O(1) Inter-Call Delta algorithm based on real-time clinician pacing.
+- Multi-Tier Concurrency Protection: Client-side 500ms debounce paired with backend
+  UUID idempotency caching and PostgreSQL transaction locks to prevent double-calls.
+- Non-Destructive "Soft Skip" Holding Pool: Safely isolates no-show patients without
+  skewing rolling averages, supporting mid-queue reinsertion with automated token shifts.
+- "Doctor Away" Idle Detection: Periodic daemon automatically pauses wait counters
+  and broadcasts break status when an active consultation exceeds 3x the rolling average.
+- Midnight Queue Archival & Token Reset: Timezone-aware (IST) node-cron job executing
+  atomic archival into DailyHistory and resetting token sequences without downtime.
+- Patient Self-Service Token Tracker: Interactive watcher enabling patients to track
+  their token, triggering an ambient full-screen modal alert when summoned.
+- Asynchronous Mock SMS Pipeline: Non-blocking worker queueing dispatch payloads for
+  patients exactly 3 tokens away, architected for plug-and-play Twilio integration.
+
+
+3. TECHNICAL HIGHLIGHTS
+--------------------------------------------------------------------------------
+- O(1) Inter-Call Delta Algorithm: Samples a fixed 4-record historical window (LIMIT 4)
+  ordered by called_at DESC, measuring elapsed time between consecutive clinician calls
+  (capturing consultation, file review, and micro-breaks); incorporates clock-skew
+  guards (discarding delta <= 0) and blended base-time fallbacks for fresh queues.
+- ACID Transaction Boundaries: Encloses critical queue state transitions (addPatient,
+  callNextPatient, skipActivePatient, reinsertPatient) within Prisma $transaction
+  blocks, utilizing Promise.all for parallel read/write operations to halve DB round-trips.
+- Distributed Idempotency Layer: Intercepts socket mutations at the gateway using client-
+  generated UUIDs cached in a TTL Set (2,000ms expiration), guaranteeing 100% duplicate
+  rejection under rapid network retries or accidental double-clicks.
+- Prisma 7 Driver Adapter Pattern: Resolved Supabase PgBouncer connection pooler
+  incompatibilities by pairing @prisma/adapter-pg with native pg.Pool on port 6543 for
+  runtime queries, isolating direct session connections (port 5432) strictly for DDL migrations.
+- Positional Wait-Time Correction: Resolved visual distortion ("Everyone is Next" bug)
+  by dynamically mapping wait times to active waiting array indices (index * rollingAvg)
+  rather than raw database token IDs, preserving accuracy across skips and resets.
+
+
+4. RESUME BULLETS — SDE / SOFTWARE ENGINEER
+--------------------------------------------------------------------------------
+- Architected an event-driven clinic queue management system using Node.js, Socket.io,
+  and React 19, achieving 69ms end-to-end synchronization latency across distributed screens.
+- Designed an O(1) time-complexity Inter-Call Delta algorithm querying fixed 4-record
+  windows to predict wait times dynamically, eliminating table scans as daily volume scales.
+- Engineered atomic queue state transitions by encapsulating PostgreSQL operations in
+  Prisma ACID transactions, eliminating race conditions under concurrent multi-user load.
+- Built a multi-layered idempotency engine combining client-side UUID generation and in-memory
+  TTL caching, achieving 100% duplicate-request rejection during 50-request concurrent bursts.
+- Developed an automated idle-detection engine that polls consultation duration every 60s,
+  freezing wait projections and broadcasting alerts when clinician sessions exceed 3x average.
+
+
+5. RESUME BULLETS — BACKEND DEVELOPER
+--------------------------------------------------------------------------------
+- Engineered a high-throughput WebSocket backend with Node.js and Socket.io v4, orchestrating
+  event-driven broadcasting and immediate state hydration for newly connected clients.
+- Configured PostgreSQL connection pooling via Prisma ORM and @prisma/adapter-pg, managing
+  split connection topologies for Supabase PgBouncer runtime queries and direct DDL migrations.
+- Built transactional backend workflows in Prisma using Promise.all parallelism, reducing
+  database round-trip latency by executing concurrent lookups and updates within isolated locks.
+- Implemented an in-memory idempotency gateway caching request UUIDs with a 2-second TTL,
+  successfully dropping 100% of duplicate socket mutations before hitting the database.
+- Automated daily maintenance by deploying an in-process cron daemon (Asia/Kolkata timezone)
+  that executes atomic midnight patient archiving and token resets with zero manual intervention.
+
+
+6. RESUME BULLETS — FRONTEND DEVELOPER
+--------------------------------------------------------------------------------
+- Developed high-performance, real-time user interfaces using React 19, Vite 8, and Tailwind CSS,
+  powering a 3-column Receptionist Command Center and an ambient TV Waiting Room Display.
+- Architected a centralized React custom hook (useQueue) encapsulating WebSocket subscriptions,
+  connection lifecycle states, auto-reconnection handling, and event listener teardown.
+- Built a mistake-proof operational dashboard featuring automated DOM input focusing, keyboard-only
+  intake workflows, and a 500ms debounced action button with an animated countdown progress bar.
+- Implemented a patient-facing token watcher with full-screen ambient notification overlays,
+  alerting patients when summoned and auto-dismissing via a 30-second lifecycle timer.
+- Eliminated wait-time display distortion by engineering client-side positional indexing,
+  ensuring wait estimates dynamically reflect queue position rather than raw database token IDs.
+
+
+7. RESUME BULLETS — FULL STACK DEVELOPER
+--------------------------------------------------------------------------------
+- Built a full-stack, real-time clinic queue management application from scratch using Node.js,
+  Socket.io, React 19, and PostgreSQL, delivering sub-100ms bidirectional synchronization.
+- Connected a React 19 SPA with a PostgreSQL backend via Prisma ORM, enforcing strict
+  TypeScript interfaces across UI components, WebSocket payloads, and database schemas.
+- Eliminated operational race conditions by synchronizing frontend debounced buttons with backend
+  UUID idempotency keys and PostgreSQL transaction locks, dropping 100% of duplicate requests.
+- Engineered an adaptive wait-time prediction engine, integrating backend inter-call delta
+  analytics with client-side positional rendering to broadcast live updates to waiting areas.
+- Implemented a non-destructive patient lifecycle workflow supporting intake, consultation,
+  holding pool triage, and dynamic reinsertion with automated database token recalculations.
+
+
+8. OTHER RELEVANT ROLES (DATABASE / RELIABILITY & DEVOPS)
+--------------------------------------------------------------------------------
+- Database Engineering: Designed normalized relational schemas in PostgreSQL for multi-state
+  patient tracking, implementing mid-queue reinsertions via atomic batch increment updates.
+- Reliability / Benchmarking: Profiled API and WebSocket performance using Autocannon and custom
+  harnesses, validating 0% error rate under 100 concurrent connections and diagnosing pool saturation.
+- Systems / Real-Time: Designed a decoupled module-level broadcast architecture in Socket.io,
+  enabling autonomous background daemons to push state updates without active socket contexts.
+
+
+9. SKILLS & ATS KEYWORDS
+--------------------------------------------------------------------------------
+- Languages: TypeScript, JavaScript (Node.js, ESNext), SQL (PostgreSQL), HTML5, CSS3
+- Backend: Node.js, Express.js 5, Socket.io 4, WebSockets, REST APIs, node-cron, CORS
+- Frontend: React 19, React Router DOM 7, Vite 8, Tailwind CSS 3, Custom Hooks, SPA Routing
+- Database & ORM: PostgreSQL, Supabase, Prisma ORM 7, @prisma/adapter-pg, pg.Pool, PgBouncer
+- System Design & Concepts: Event-Driven Architecture, Pub/Sub Broadcasting, Idempotency,
+  ACID Transactions, Concurrency Control, Row-Level Locking, O(1) Algorithm Design, Debouncing
+- Performance & Tooling: Autocannon, Latency Profiling, Connection Pooling, Vercel Hosting
+
+Role-Specific Highlights:
+* SDE: Event-Driven Architecture, O(1) Algorithms, Concurrency, ACID Transactions, Idempotency
+* Backend: Node.js, Express, Socket.io, PostgreSQL, Prisma ORM, PgBouncer, Connection Pooling
+* Frontend: React 19, TypeScript, Vite, Tailwind CSS, Custom Hooks, Real-Time UI, Debouncing
+* Full Stack: Full-Stack Sync, WebSocket Gateway, TypeScript, Database Modeling, REST Endpoints
+
+
+10. LINKS & RESOURCES
+--------------------------------------------------------------------------------
+- GitHub Repository: https://github.com/Hassan-code1/QueueCure
+- Architecture & Sequence Diagram: https://github.com/Hassan-code1/QueueCure/blob/main/SocketEventDiagram.md
+- Live Deployment: [Deployment link required / Vercel hosted]
+================================================================================

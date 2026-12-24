@@ -1,0 +1,163 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Page margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-0.55in}
+\addtolength{\textheight}{1.08in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Section formatting
+\titleformat{\section}
+  {\vspace{-5pt}\scshape\raggedright\large}
+  {}{0em}{}[\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+% Resume commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+  \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\
+    \textit{\small#3} & \textit{\small #4} \\
+  \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+  \item
+  \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+    \small#1 & #2 \\
+  \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubHeadingListStart}{
+  \begin{itemize}[leftmargin=0.15in, label={}]
+}
+\newcommand{\resumeSubHeadingListEnd}{
+  \end{itemize}
+}
+
+\newcommand{\resumeItemListStart}{
+  \begin{itemize}[leftmargin=0.18in]
+}
+\newcommand{\resumeItemListEnd}{
+  \end{itemize}\vspace{-5pt}
+}
+
+\begin{document}
+
+%----------HEADER----------
+\noindent
+\begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
+  {\Huge \textbf{\scshape Hassan Khan}} &
+  \href{mailto:hassankhan@hassansindhi.in}{hassankhan@hassansindhi.in} \\
+  Jodhpur, Rajasthan $|$ +91 6375019785 &
+  \href{https://linkedin.com/in/hassansindhi}{linkedin.com/in/hassansindhi} \\
+  \href{https://www.hassansindhi.in/}{hassansindhi.in} &
+  \href{https://github.com/Hassan-code1}{github.com/Hassan-code1} \\
+\end{tabular*}
+\vspace{-10pt}
+
+%----------SUMMARY----------
+\section{Professional Summary}
+\small{
+Performance-driven Software Engineering student targeting a \textbf{Software Engineer Internship}, specializing in backend architecture, system performance optimization, and problem-solving. Demonstrated expertise in C++, Python, and JavaScript/TypeScript, with a track record of designing software features, building distributed systems, and debugging low-latency applications. Adept at applying core data structures to solve ambiguous engineering challenges and eager to learn new web and cloud workflows in agile environments.
+}
+\vspace{-5pt}
+
+%----------EDUCATION----------
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Indian Institute of Information Technology Kota}{Kota, Rajasthan}
+    {Bachelor of Technology in Electronics and Communication Engineering}{Aug. 2024 -- May 2028}
+\resumeSubHeadingListEnd
+
+%----------PROJECTS----------
+\section{Projects}
+\resumeSubHeadingListStart
+
+  % CODZER
+  \resumeProjectHeading
+    {\textbf{Codzer -- Distributed Code Execution Engine}
+    $|$ \emph{Go, C++, Python, PostgreSQL, Docker}}{}
+  \resumeItemListStart
+    \resumeItem{Designed and developed an asynchronous code execution pipeline in Go utilizing a buffered channel and a 3-worker pool, sustaining a measured \textbf{2.35 submissions/sec execution throughput}.}
+    \resumeItem{Enforced strict resource limits (\textbf{1 CPU core, 58 MB RAM, 10s execution timeout}) using the Moby Docker SDK with \texttt{NetworkMode: "none"} to safely execute untrusted C++ and Python software features.}
+    \resumeItem{Debugged issues in resource lifecycle management and implemented robust failure recovery using Go \texttt{defer} blocks, ensuring \textbf{100\% automated cleanup} of ephemeral containers.}
+    \resumeItem{Hardened the database layer by migrating to a schema with \textbf{atomic state transitions}, improving system performance by removing race conditions in verdict persistence.}
+  \resumeItemListEnd
+
+  % TEXT COMPRESSION
+  \resumeProjectHeading
+    {\textbf{Text Compression API \& Distributed Load Balancer}
+    \href{https://text-compressor-frontend.vercel.app/}{\underline{[Live]}}
+    $|$ \emph{C++, Node.js, Express.js, Docker, Nginx}}{}
+  \resumeItemListStart
+    \resumeItem{Engineered and tested an end-to-end text compression platform integrating a custom \textbf{C++ Huffman coding engine} with a \textbf{Node.js REST API} and Dockerized cloud infrastructure.}
+    \resumeItem{Implemented a bounded \textbf{concurrency task queue} to control CPU-intensive child processes, improving system performance by \textbf{10.7\%} under high request load with a \textbf{99.8\% success rate}.}
+    \resumeItem{Optimized algorithms using \textbf{Huffman Coding and Run-Length Encoding (RLE)}, achieving \textbf{45.8\% space reduction} on standard text and \textbf{99.7\%} on highly repetitive 50MB datasets.}
+    \resumeItem{Configured Dockerized \textbf{Nginx reverse proxy and load balancing} with dynamic \textbf{SNI-based HTTPS routing} across backend instances.}
+  \resumeItemListEnd
+
+  % QUEUE CURE
+  \resumeProjectHeading
+    {\textbf{Queue Cure '26}
+    \href{https://queue-cure-eight.vercel.app/}{\underline{[Live]}}
+    $|$ \emph{TypeScript, Node.js, Socket.io, Prisma, PostgreSQL}}{}
+  \resumeItemListStart
+    \resumeItem{Architected a real-time clinic queueing system using \textbf{Node.js and Socket.io}, achieving \textbf{69ms end-to-end synchronization latency} to improve clinic workflow and patient experience.}
+    \resumeItem{Engineered atomic queue progression by wrapping \textbf{PostgreSQL operations in Prisma transactions}, debugging and eliminating race conditions under high-concurrency stress testing.}
+    \resumeItem{Guaranteed \textbf{100\% duplicate-request rejection} during network retries by developing a \textbf{UUID-based idempotency key cache} that safely dropped 49/50 simulated concurrent spam requests.}
+    \resumeItem{Demonstrated strong problem-solving by designing an \textbf{O(1) time-complexity Inter-Call Delta algorithm} that limits database fetches when predicting wait times, ensuring stable query performance.}
+  \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%----------TECHNICAL SKILLS----------
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+  \small{\item{
+    \textbf{Languages}{: C++, Go, Python, JavaScript, TypeScript, SQL} \\
+    \textbf{Systems \& Cloud}{: Docker (Moby SDK), Nginx, Linux, TCP/IP, WebSockets, CI/CD} \\
+    \textbf{Core Competencies}{: Data Structures \& Algorithms, Software Development, Debugging, System Optimization} \\
+    \textbf{Backend \& APIs}{: RESTful APIs, Node.js, Express.js, PostgreSQL, Prisma ORM}
+  }}
+\end{itemize}
+
+%----------ACHIEVEMENTS & PROFESSIONAL DEVELOPMENT----------
+\section{Achievements \& Professional Development}
+\resumeSubHeadingListStart
+  \resumeItem{\textbf{Competitive Programming:} Achieved a maximum \textbf{1800+ LeetCode rating (Knight)} and \textbf{3-Star CodeChef rating}, demonstrating strong problem-solving skills and Data Structures and Algorithms proficiency.}
+  \resumeItem{\textbf{HackSprint Runner-Up:} Secured \textbf{2nd place} in a 24-hour National Level Hackathon at Career Point University, showcasing teamwork and rapid learning under tight development deadlines.}
+\resumeSubHeadingListEnd
+
+\end{document}

@@ -1,0 +1,16 @@
+Identitity
+Terminal Session
+Eduction
+Architecture
+Syste, Dependencies
+Live server Logs
+Contact
+
+[Digital Design & Creative Technology Agency | Noomo](https://noomoagency.com/)
+you did great job, but the output didnot came as i expeected , iw ant complete 3d experience just like noomo , currently the project looks like linear animated website and their is no separation like one section at a time i can see other seciton while is on my screen, some are overlapping during transitions too, 
+changes same transitons like noomo should be their like from hero section it should look like from hero section on scrolling down it should look like website it self is going downward and from above their comes the next section, then from terminal sectioni on scrolling down terminal section should go down and rom above title education comes in first and then 2 card of education nodes as noomo from horizontally with a arc, then from education, on sc4rolling down architecture or prjects section title should come from below not above this time, and then on scrolling more the first project should come from below scale a little then go to its final position(such that after all three projects come they look perfect) similiarly after 1st project is fixed on its position on scrolling down other will come and so one then from projects section on scrolling more the complete things should go to blank then comes our skills section(it should cover complete page and Title of section should be at centre of skills cyllinder from circular face), then on scrolling more the title from center should go away passing by us (camera pov) and option to play skill stack card should come (note cylinder is still their skill stack card should be in cyllinder) when user closes skill stack card or scrolls down their comes as noomo's showreel comes in page from below as a rectangular smalldiv then as scrolls comes up and takes complete then with scroll each log of logs secton should come with animaton(fade in+ zoom out(shrink in size) starting from centre of it sfinal locaton)
+then after logs section the final curtain contact us comes from above like the curtain of show comes down with its ui as it is
+this how i wnat it to look like
+break this complete animation into steps and write it down in folder somwhere to track in different chats
+then start with step 1
+Lets Go

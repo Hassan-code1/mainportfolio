@@ -1,0 +1,89 @@
+================================================================================
+AMOUR & CAFE — FULL-STACK HOSPITALITY, ORDERING & RESERVATIONS PLATFORM
+================================================================================
+
+1. OVERVIEW
+--------------------------------------------------------------------------------
+- Description: Production-oriented, mobile-first full-stack cafe web platform combining an editorial brand showcase, customizable menu browsing, guest dine-in/pickup ordering, slot-based table reservations, self-service tracking/cancellation, and a role-protected staff/admin operations dashboard.
+- Problem Solved: Replaces manual phone/walk-in order and reservation handling with a unified, race-condition-safe digital workflow; enforces server-authoritative pricing, tax calculation, and seating capacity while delivering SEO-ready prerendered public pages and strict multi-layer security.
+- Tech Stack:
+  - Monorepo & Shared Contracts: npm Workspaces, TypeScript 5.9, Zod 4 (`@cafe/shared` schema/DTO package)
+  - Frontend: React 19, Vite 8, React Router 7, Tailwind CSS 4, GSAP 3, Lenis, Fontsource (Cormorant Garamond, Manrope), Supabase JS
+  - Backend: Node.js (>=22), Express 5, Prisma 6, Argon2id, Helmet 9, express-rate-limit, CORS, Cookie Parser, `@supabase/server`
+  - Database & Auth: Supabase (managed PostgreSQL), Row-Level Security (RLS) migrations, Prisma ORM, Supabase Auth (JWT/JWKS) + HTTP-only session auth
+  - Testing & Quality: Vitest 5, React Testing Library, Supertest, jsdom, ESLint 10
+  - DevOps & Hosting: Vercel (frontend static/prerendered SPA via `vercel.json`), Render (Node.js API via `render.yaml`), Git/GitHub
+
+2. MAIN FEATURES
+--------------------------------------------------------------------------------
+- Editorial Public Website: Mobile-first discovery pages (`/`, `/menu`, `/reserve`, `/about`, `/hours`, `/location`, `/contact`, `/policies`) with self-hosted typography, GSAP scroll choreography, Lenis smooth scrolling, and reduced-motion respect.
+- Interactive Menu & Customization: Category filtering, dietary tags, allergen disclosures, sold-out handling, variant/add-on option groups with min/max selection rules, and persistent cart state (`CartDrawer` and `MobileCartBar`).
+- Guest Ordering (Pickup & Dine-In): Short guest checkout supporting counter pickup and dine-in table ordering with Pay-at-Counter settlement (`PAY_AT_COUNTER`), server-calculated integer-paise totals/taxes, and immutable `OrderItem` snapshots.
+- Transactional Table Reservations: Live slot-availability lookup respecting opening hours, blackout dates, advance booking window, minimum notice, and party-size limits, with instant confirmation codes and self-cancellation before the cutoff window.
+- Unified Self-Service Tracking: Dedicated order and reservation tracking via unguessable `trackingToken` URLs (`/orders/track/:token`, `/reservations/track/:token`) and code + phone lookup (`/track`) with masked phone numbers on public responses.
+- Role-Based Admin & Manager Console: Protected staff dashboard (`/admin`) with separate admin/manager workflows for live order queue management, reservation tracking/status overrides, menu CRUD and availability toggles, business settings, and audit logging.
+- Build-Time SSR Prerendering & Technical SEO: Vite SSR build pipeline (`scripts/prerender.mjs`) prerendering 8 public indexable routes with route-specific meta tags, canonical URLs, JSON-LD structured data (`WebSite`, `WebPage`, `BreadcrumbList`, conditional `CafeOrCoffeeShop`), `sitemap.xml`, and `robots.txt`, while marking operational/tracking routes `noindex, nofollow`.
+
+3. TECHNICAL HIGHLIGHTS
+--------------------------------------------------------------------------------
+- PostgreSQL Advisory Locking for Reservations: Prevents concurrent double-booking under parallel requests by computing deterministic lock keys per `(reservationDate, slotTime)` and enforcing capacity checks (`usedCovers + partySize <= maxCoversPerSlot`) inside transactional slots, returning `409 Conflict` with alternative slots on contention.
+- Server-Authoritative Integer-Paise Pricing & Idempotency: All order subtotals, tax calculations (`taxRateBps`, `pricesIncludeTax`), and totals are computed strictly server-side in integer paise to avoid floating-point drift; client-submitted prices, totals, or initial statuses are never trusted, and reservation/payment records support unique `idempotencyKey` constraints.
+- Shared Type-Safe API Contracts (`@cafe/shared`): Centralizes Zod validation schemas, domain enums, SEO builders, and DTO types across Express API routes, React UI components, and prerender scripts to eliminate contract drift across the monorepo.
+- Defense-in-Depth Security Layer: Combines Helmet CSP headers, restrictive allowlist CORS (`credentials: true`), Origin/Referer CSRF validation with double-submit token support (`timingSafeTokenEqual`), Argon2id password hashing (64 MiB memory cost, time cost 3), revocable DB-backed HTTP-only sessions (`AdminSession`), Supabase JWT/JWKS verification for staff endpoints, and granular `express-rate-limit` limiters across login, orders, reservations, and tracking.
+- Repository Abstraction & Dual-Backend Support: Decouples domain services (`auth`, `audit`, `menu`, `orders`, `public`, `reservations`, `track`) from persistence behind TypeScript repository interfaces supporting Prisma/PostgreSQL, Supabase server clients (`supabase-ops`), and provisional in-memory repositories for safe local/test execution.
+- Automated Multi-Route Prerendering & Express Fallback: Compiles an SSR bundle (`entry-server.tsx`) during the Vite build to generate static HTML for all indexable routes plus dynamic Express HTML serving and sitemap/robots endpoints, keeping non-indexable operational routes (`/admin`, `/checkout`, `/track`) excluded from search engines.
+
+4. RESUME BULLETS — SDE / SOFTWARE ENGINEER
+--------------------------------------------------------------------------------
+- Architected a production-grade TypeScript monorepo (`@cafe/shared`, `@cafe/api`, `@cafe/web`) using npm Workspaces, React 19, Express 5, and PostgreSQL/Supabase to unify cafe discovery, guest ordering, reservations, and staff operations.
+- Eliminated reservation race conditions by implementing slot-level concurrency locking (`pg_advisory_xact_lock` keyed on date and time slot) inside database transactions, returning `409 Conflict` responses when seating capacity is exhausted concurrently.
+- Enforced server-authoritative pricing and financial integrity by performing all menu, modifier, and tax calculations in integer paise inside transactional order creation with immutable `OrderItem` snapshots.
+- Built a shared Zod schema and DTO contract package (`@cafe/shared`) consumed across backend route validation, frontend forms, and SSR metadata generation to guarantee end-to-end type safety.
+- Engineered comprehensive automated test suites across all three workspaces using Vitest, Supertest, and React Testing Library covering auth, security middleware, pricing/time logic, menu/cart flows, and PostgreSQL reservation integration.
+
+5. RESUME BULLETS — BACKEND DEVELOPER
+--------------------------------------------------------------------------------
+- Designed and built a modular Node.js + Express 5 REST API (`/api/v1`) organized into clean domain modules (`public`, `auth`, `audit`, `menu`, `orders`, `reservations`, `track`, `seo`, `supabase-ops`) with repository-level persistence abstraction.
+- Implemented relational data modeling in Prisma 6 and Supabase PostgreSQL covering 12 core models (menu option groups, integer-paise orders, immutable line-item snapshots, reservations, payments prepared for V2 Razorpay, blackout dates, settings, sessions, and audit logs).
+- Hardened authentication and authorization using Argon2id password hashing, revocable HTTP-only `AdminSession` cookies, Supabase JWT/JWKS verification with active `staff_profiles` checks, and role-based middleware (`OWNER`/`STAFF` and `admin`/`manager`).
+- Secured state-changing endpoints against CSRF, abuse, and injection via Origin/Referer validation, constant-time double-submit CSRF token verification, Helmet CSP headers, strict CORS allowlists, 100 KB JSON payload limits, and per-endpoint rate limiting.
+- Implemented privacy-safe order and reservation tracking endpoints supporting unguessable tokens and code + phone lookups with masked customer phone numbers and time-windowed self-cancellation enforcement.
+
+6. RESUME BULLETS — FRONTEND DEVELOPER
+--------------------------------------------------------------------------------
+- Built a responsive, mobile-first React 19 + Vite 8 + Tailwind CSS 4 web application featuring editorial typography (self-hosted Cormorant Garamond & Manrope via Fontsource), custom design tokens, and accessible keyboard focus management.
+- Choreographed editorial scroll and hero interactions using GSAP 3 and Lenis smooth scrolling while honoring `prefers-reduced-motion` preferences and keeping ordering/booking flows fast and focused.
+- Implemented client-side ordering UX including dynamic category/dietary filtering, option-group customization modals, live cart drawers, mobile sticky cart bars, and streamlined guest pickup/dine-in checkout.
+- Developed a Vite SSR build-time prerendering pipeline (`entry-server.tsx` + `scripts/prerender.mjs`) generating static HTML, route-specific Open Graph/canonical tags, `sitemap.xml`, `robots.txt`, and XSS-safe JSON-LD structured data for 8 public routes.
+- Built protected admin and manager console views with live order queue controls, reservation management, menu CRUD workflows, and explicit loading, empty, error, and disabled UI states.
+
+7. RESUME BULLETS — FULL STACK DEVELOPER
+--------------------------------------------------------------------------------
+- Delivered an end-to-end cafe commerce and booking platform connecting a React 19 SPA, an Express 5 REST API, and Supabase PostgreSQL with shared TypeScript/Zod contracts across the stack.
+- Designed complete guest ordering and reservation lifecycles from customizable menu selection and live slot-availability queries to transactional persistence, confirmation codes, and self-service tracking/cancellation.
+- Integrated dual-mode staff authentication and RBAC across React context stores, protected routes, Express middleware, and Supabase Row-Level Security (`private` helper schema and `staff_profiles` checks).
+- Configured split-origin cloud deployment workflows with Vercel (`vercel.json` for prerendered frontend + immutable asset caching + security headers) and Render (`render.yaml` for the Node.js API with health checks and generated secrets).
+
+8. OTHER RELEVANT ROLES (SECURITY / DATABASE / DEVOPS)
+--------------------------------------------------------------------------------
+- Designed idempotent Supabase PostgreSQL migrations (`001_amour_rbac_menu_orders.sql`) implementing an isolated `private` helper schema, composite indexes for hot query paths, `updated_at` triggers, and strict check constraints for order/reservation state integrity.
+- Built defense-in-depth web security controls including Helmet CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, double-submit CSRF tokens with `timingSafeTokenEqual`, Argon2id hashing, and sanitized error handling that avoids leaking sensitive request data.
+- Configured automated CI-ready workspace pipelines (`build:shared`, `typecheck`, `lint`, `test`, `build`) enforcing build order across shared contracts, API compilation, and Vite SSR prerendering.
+- Prepared payment architecture for future online checkout by modeling a `Payment` table with `providerOrderId`, unique `providerPaymentId`, and unique `idempotencyKey` fields for idempotent webhook processing.
+
+9. SKILLS & ATS KEYWORDS
+--------------------------------------------------------------------------------
+- Languages: TypeScript (5.9), JavaScript (ES2022+ / ESM), SQL (PostgreSQL), HTML5, CSS3
+- Frontend & UI: React 19, Vite 8, React Router 7, Tailwind CSS 4, GSAP 3, Lenis, Fontsource, SSR Prerendering, Responsive Design, Accessibility (a11y)
+- Backend & APIs: Node.js, Express.js 5, REST APIs, Zod 4, Prisma ORM 6, Repository Pattern, Transactional Services, Cookie-Based Auth
+- Database & Cloud: Supabase (PostgreSQL, Auth, Storage, RLS), SQL Migrations, Database Indexing, Advisory Locks (`pg_advisory_xact_lock`), ACID Transactions
+- Security: RBAC, Argon2id, JWT/JWKS Verification, HTTP-Only Session Cookies, CSRF Protection, Constant-Time Comparison, Helmet (CSP), CORS Allowlisting, Rate Limiting, Input Validation
+- Testing & Tooling: Vitest 5, Supertest, React Testing Library, jsdom, ESLint 10, npm Workspaces (Monorepo), Git, GitHub
+- DevOps & SEO: Vercel, Render, Health Checks, Technical SEO, JSON-LD Structured Data, Dynamic Sitemap & Robots.txt, Split-Origin & Same-Origin Deployment
+
+10. LINKS & REFERENCES
+--------------------------------------------------------------------------------
+- Live Deployment: [TBD — add production Vercel / custom domain URL when live]
+- GitHub Repository: https://github.com/Hassan-code1/Amour-and-Cafe
+- Developer Profile: https://www.linkedin.com/in/hassansindhi/
+================================================================================

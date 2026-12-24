@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useMotion } from '../context/MotionContext';
 
 const navItems = [
   { id: 'about', label: 'IDENTITY', short: 'ABOUT' },
@@ -12,10 +13,13 @@ const navItems = [
 
 const BOOT_TIME = new Date('2026-09-04T00:00:00Z').getTime();
 
-const Navbar = () => {
+const Navbar = ({ onNavigateHome = null, isProjectsPage = false }) => {
+  const { scrollTo: lenisScrollTo, activeChapter, cinemaMode } = useMotion();
   const [uptime, setUptime] = useState(() => Math.floor((Date.now() - BOOT_TIME) / 1000));
-  const [activeSection, setActiveSection] = useState('01_IDENTITY');
+  const [localActiveSection, setLocalActiveSection] = useState('01_IDENTITY');
   const [isOpen, setIsOpen] = useState(false);
+
+  const activeSection = cinemaMode ? activeChapter : localActiveSection;
 
   useEffect(() => {
     // Real uptime calculation
@@ -26,6 +30,8 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
+    if (cinemaMode) return;
+
     const sections = [
       { id: 'about', name: '01_IDENTITY' },
       { id: 'terminal', name: '02_TERMINAL_SESSION' },
@@ -41,7 +47,7 @@ const Navbar = () => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const section = sections.find((s) => s.id === entry.target.id);
-            if (section) setActiveSection(section.name);
+            if (section) setLocalActiveSection(section.name);
           }
         });
       },
@@ -54,7 +60,7 @@ const Navbar = () => {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [cinemaMode]);
 
   const formatUptime = (seconds) => {
     const y = Math.floor(seconds / (86400 * 365));
@@ -70,56 +76,80 @@ const Navbar = () => {
   };
 
   const scrollTo = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (isProjectsPage && onNavigateHome) {
+      onNavigateHome(id);
+      setIsOpen(false);
+      return;
+    }
+    lenisScrollTo(id);
     setIsOpen(false);
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#050505] border-b border-[#222222] px-6 py-3 font-mono text-[10px] md:text-xs uppercase tracking-wider text-[#6E737D]">
-      <div className="max-w-[1440px] mx-auto flex items-center justify-between">
+    <nav
+      data-motion="header-autohide"
+      className="fixed top-0 left-0 right-0 z-50 font-mono text-[10px] md:text-xs uppercase tracking-wider text-[#6E737D] pointer-events-none"
+    >
+      <div
+        data-motion-part="header-inner"
+        className="w-full bg-[#050505]/90 backdrop-blur-md border-b border-[#222222] px-6 py-3 pointer-events-auto relative"
+      >
+      <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
         
-        {/* LEFT */}
-        <div className="flex items-center gap-2">
+        {/* LEFT — SYS.ONLINE acts as Home / Identity link */}
+        <button
+          type="button"
+          onClick={() => scrollTo('about')}
+          aria-label="Go to Identity / Home section"
+          className="flex items-center gap-2 shrink-0 cursor-pointer group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#00ADD8] rounded-sm"
+        >
           <span className="w-2 h-2 bg-[#47A248] animate-pulse"></span>
-          <span className="text-[#47A248] font-bold tracking-tight">SYS.ONLINE</span>
-        </div>
+          <span className="text-[#47A248] font-bold tracking-tight group-hover:text-[#00ADD8] transition-colors">
+            SYS.ONLINE
+          </span>
+        </button>
         
-        {/* CENTER (Desktop) */}
-        <div className="hidden lg:flex items-center gap-6 border border-[#222222] px-4 py-1.5 bg-[#0E0E11] transition-colors">
-          <div className="flex items-center gap-2">
+        {/* CENTER (Extra-wide Desktop) */}
+        <div className="hidden xl:flex items-center gap-4 border border-[#222222] px-3 py-1.5 bg-[#0E0E11] transition-colors shrink-0 whitespace-nowrap">
+          <div className="flex items-center gap-1.5">
             <span className="text-[#00ADD8]">NODE:</span>
             <span className="text-[#EDEDED]">PORTFOLIO</span>
           </div>
           <div className="w-px h-3 bg-[#222222]"></div>
-          <div className="flex items-center gap-2">
-            <span className="text-[#659AD2]">LATENCY:</span>
-            <span className="text-[#EDEDED]">SESSION</span>
-          </div>
-          <div className="w-px h-3 bg-[#222222]"></div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <span className="text-[#6E737D]">UPTIME:</span>
-            <span className="text-[#EDEDED] w-[90px]">{formatUptime(uptime)}</span>
+            <span className="text-[#EDEDED] tabular-nums">{formatUptime(uptime)}</span>
           </div>
           <div className="w-px h-3 bg-[#222222]"></div>
-          <div className="flex items-center gap-2 min-w-[180px]">
-            <span className="text-[#6E737D]">MODULE:</span>
-            <span className="text-[#EDEDED]">{activeSection}</span>
+          <div className="flex items-center gap-1.5 min-w-[155px]">
+            <span className="text-[#6E737D]">MOD:</span>
+            <span className="text-[#EDEDED] truncate">{activeSection}</span>
           </div>
         </div>
 
         {/* RIGHT (Desktop) */}
-        <div className="hidden lg:flex items-center gap-6">
-          {navItems.map((item, i) => (
+        <div className="hidden lg:flex items-center gap-3 xl:gap-4 shrink-0">
+          {navItems.map((item, i) => {
+            const isActive = activeSection.startsWith(String(i + 1).padStart(2, '0'));
+            return (
             <button 
               key={item.id} 
+              data-motion="underline-link"
               onClick={() => scrollTo(item.id)}
-              className="text-[#6E737D] hover:text-[#00ADD8] transition-colors cursor-crosshair group"
+              className={`relative overflow-hidden py-1 transition-colors cursor-crosshair group whitespace-nowrap ${
+                isActive ? 'text-[#00ADD8]' : 'text-[#6E737D] hover:text-[#00ADD8]'
+              }`}
             >
-              <span className="opacity-50 mr-1 group-hover:opacity-100 transition-opacity">[{String(i + 1).padStart(2, '0')}]</span>
+              <span className={`${isActive ? 'opacity-100' : 'opacity-50'} mr-1 group-hover:opacity-100 transition-opacity`}>[{String(i + 1).padStart(2, '0')}]</span>
               {item.short}
+              <span
+                data-motion-line
+                aria-hidden="true"
+                className="block absolute left-0 right-0 bottom-0 h-px bg-[#00ADD8]"
+              />
             </button>
-          ))}
+            );
+          })}
         </div>
 
         {/* MOBILE MENU TOGGLE */}
@@ -154,6 +184,7 @@ const Navbar = () => {
           </div>
         </div>
       )}
+      </div>
     </nav>
   );
 };

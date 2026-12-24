@@ -1,0 +1,88 @@
+================================================================================
+WVMODULE — RECTANGULAR WAVEGUIDE PROPAGATION & RF LAB
+================================================================================
+
+1. OVERVIEW
+--------------------------------------------------------------------------------
+- Description: High-precision, CST-inspired full-stack RF and microwave engineering web workbench for air-filled rectangular metallic waveguides (er = 1, ur = 1). Combines an exact modal cutoff solver, a custom Merge Sort & Binary Search filter engine, an interactive 3D/2D Maxwell E/H field visualizer, and a 2-port RF Network Lab (S-Parameters, VSWR, and Smith Chart).
+- Problem Solved: Replaces manual spreadsheet calculations and static textbook plots with an interactive, zero-dependency browser workbench that exposes exact TE/TM modal propagation physics, O(N log N) / O(log N) algorithmic telemetry, real-time 3D electromagnetic field visualization, and hardened stateless API analysis.
+- Tech Stack:
+  - Frontend: Next.js 15 (App Router, Turbopack), React 19, TypeScript 5 (strict), Tailwind CSS v4, HTML5 Canvas (HiDPI), Recharts 3, Custom SVG, Lucide React
+  - Backend: Next.js Node.js Serverless API Routes, Zod 4, Stateless Streaming Request Validation
+  - Algorithms & Physics: Custom Stable Merge Sort, Binary Search, Degenerate Mode Clustering, Closed-Form Maxwell TE/TM Field Samplers, 2-Port ABCD/S-Parameter Network Engine
+  - Testing & Quality: Vitest 5 (28 unit/integration tests), ESLint 9, TypeScript Strict Mode
+  - DevOps & Infrastructure: Vercel (Node.js 22 LTS), HTTP Security Headers (CSP, HSTS), Zero-Secret Deployment
+
+2. MAIN FEATURES
+--------------------------------------------------------------------------------
+- Waveguide Mode Solver: Supports WR-90 (X-Band), WR-137 (C-Band), and WR-62 (Ku-Band, a = 2b) presets plus custom dimensions (a, b), operating frequency f, and sweep bounds (m_max, n_max up to 50 x 50 => 5,100 modes).
+- Live Bandwidth & Regime Classifier: Calculates single-mode bandwidth [fc1, fc2] and classifies operating regime in real time (Single-Mode, Below Cutoff, Overmoded, or Degenerate Dominant).
+- Custom Merge Sort & Binary Search Filter Engine: Explicit top-down stable Merge Sort (O(N log N)) ordering TEmn before TMmn on equal cutoffs with live runtime (ms) and comparison count telemetry; composable AND filter pipeline chaining Binary Search range queries (O(log N + k)) with prefix lookup.
+- Degenerate Clustering & Spectrum Visualization: Single-pass O(N) degeneracy detection (epsilon = 1e-4 GHz), tie-safe highest-vp / lowest-vg extremes, and a theme-aware Recharts cutoff spectrum paginated at 40 bars/page.
+- Interactive 3D/2D Maxwell Field Visualizer: HiDPI HTML5 Canvas supporting an interactive 3D Block (CST View) with CST Jet colormap, orbit rotation, zoom, and traveling-wave phase animation alongside 2D XY Cross-Section, XZ Top, and YZ Side slices with toggleable E/H vectors, intensity heatmap, and out-of-plane dot/cross glyphs.
+- 2-Port RF Network Lab (S-Parameters, VSWR & Smith Chart): 120-point 2-port ABCD frequency sweep over [0.5 fc, 2.0 fc] computing S11/S21 (dB / Linear toggle), Zin, Gamma_in, and VSWR (2.0 threshold line) with configurable length L, port impedance Z0, load presets (Matched, 2:1 Mismatch, Inductive, or custom RL + jXL), and an interactive custom SVG Smith Chart with live z = r + jx hover readouts.
+- CST-Themed Light/Dark UI & Export Suite: FOUC-free Light ("CST Studio Suite") and Dark ("Dark CAD") theme switching, unified Light-mode @media print A4 engineering report, RFC-4180 formula-safe CSV export, and a 7-step tab-aware keyboard-accessible onboarding tour.
+
+3. TECHNICAL HIGHLIGHTS
+--------------------------------------------------------------------------------
+- Stateless Hardened API (POST /api/analyze): Enforces strict application/json Content-Type checks (415), 4,096-byte streaming body-size limit (413), sliding-window per-IP rate limiting (60 req/min, 429 with Retry-After, bounded 10,000-IP eviction store), method allowlist (405), and Zod schema validation (400).
+- Numerical Safety & Pole-Free RF Math: Prevents NaN/Infinity across all outputs by clamping S-parameter dB floors (-60 dB), VSWR (max 20), exact-cutoff analytical limits (f = fc avoiding 1/alpha and 1/beta divisions), cos/sin impedance evaluation (avoiding tan(pi/2) poles), and hyperbolic overflow guards (alpha*L > 300).
+- Lazy-Loaded Architecture & Client LRU Cache: Dynamically imports heavy panels (SpectrumChart, FieldPatternViewer, RfNetworkLab, OnboardingTour, SmithChart) via next/dynamic with ssr: false and skeleton loaders, paired with a 32-entry client-side LRU analysisCache.
+- Explicit Algorithmic Telemetry: Avoids built-in Array.prototype.sort to implement deterministic top-down Merge Sort, sorting 5,100 modes (2,600 TE + 2,500 TM) in 5.21 ms (47,150 comparisons) and detecting 2,412 degenerate mode clusters in a single O(N) pass.
+- Formula-Injection-Safe CSV Export: Sanitizes exported modal data per RFC-4180 by neutralizing leading formula characters (=, +, -, @, tab, CR/LF) with single-quote prefixes before quoting fields.
+- HiDPI Canvas & Security Hardening: Caps devicePixelRatio at 3x to prevent GPU/canvas memory exhaustion on ultra-high-DPR displays; ships CSP, HSTS, X-Frame-Options: DENY, X-Content-Type-Options: nosniff, Referrer-Policy, and Permissions-Policy headers with zero secret keys or external databases required.
+
+4. RESUME BULLETS — SDE / SOFTWARE ENGINEER
+--------------------------------------------------------------------------------
+- Built wvmodule, a full-stack RF and microwave engineering workbench using Next.js 15, TypeScript (strict), and React 19, unifying exact modal cutoff solving, 3D/2D Maxwell field visualization, and 2-port S-parameter/Smith Chart analysis.
+- Implemented explicit top-down stable Merge Sort (O(N log N)) and Binary Search range filtering (O(log N + k)) in TypeScript, sorting 5,100 waveguide modes in 5.21 ms (47,150 comparisons) and identifying 2,412 degenerate mode clusters in a single O(N) pass.
+- Engineered numerically safe RF transmission-line math computing 120-point 2-port ABCD sweeps, S11/S21, Zin, Gamma_in, and VSWR while eliminating NaN/Infinity via analytical cutoff limits, pole-free cos/sin formulations, and dB/VSWR clamping.
+- Hardened the stateless POST /api/analyze endpoint with Zod schema validation, 4 KB streaming payload caps, strict media-type checks, and a bounded 10,000-IP sliding-window rate limiter (60 req/min).
+- Authored a 28-test Vitest verification suite covering modal electromagnetics, custom DSA invariants, API security guards, CSV sanitization, 3D/2D field samplers, and 2-port RF network math.
+
+5. RESUME BULLETS — BACKEND DEVELOPER
+--------------------------------------------------------------------------------
+- Developed a stateless Node.js serverless analysis API (POST /api/analyze) on Next.js App Router, returning complete sorted TE/TM modal telemetry, degeneracy clusters, and velocity extremes in a single validated JSON payload.
+- Implemented DoS and abuse protections including streaming UTF-8 byte counting (4,096-byte cap returning 413), strict application/json enforcement (415), method allowlisting (405), and a memory-bounded sliding-window IP rate limiter (60 req/min, 10,000-IP eviction, 429 + Retry-After).
+- Enforced strict input validation with Zod 4 covering physical waveguide bounds, integer mode indices (up to m_max = n_max = 50), cross-field constraints, and finite-value overflow protection with sanitized error responses.
+- Configured production HTTP security headers (CSP, HSTS, X-Frame-Options: DENY, nosniff, Referrer-Policy, Permissions-Policy) and disabled X-Powered-By across all application routes.
+- Designed pure, deterministic, side-effect-free computation modules in lib/waveguide/ enabling zero-database, zero-secret-key deployment and reliable unit testing.
+
+6. RESUME BULLETS — FRONTEND DEVELOPER
+--------------------------------------------------------------------------------
+- Architected a 4-stage CST-inspired engineering workbench in React 19, Next.js 15, and Tailwind CSS v4 with FOUC-free Light ("CST Studio Suite") and Dark ("Dark CAD") themes synchronized across charts, canvases, and SVG plots.
+- Built an interactive HiDPI HTML5 Canvas 3D/2D Maxwell E/H field visualizer featuring a CST Jet colormap, 3D orbit/zoom controls, traveling-wave phase animation, and toggleable vector/heatmap/glyph overlays across XY, XZ, and YZ planes.
+- Created a custom theme-aware SVG Smith Chart and Recharts 3 RF analysis suite plotting S11/S21 (dB/Linear), VSWR with 2.0 threshold markers, and 40-bar paginated cutoff spectra with live normalized impedance (z = r + jx) hover readouts.
+- Optimized initial bundle performance using next/dynamic lazy loading (ssr: false with skeleton fallbacks) for 5 heavy visualization modules alongside a 32-entry client-side LRU analysis cache.
+- Delivered production accessibility and reporting features including a 7-step tab-aware spotlight onboarding tour with keyboard navigation and focus trapping, unified @media print A4 reports, and RFC-4180 formula-safe CSV export.
+
+7. RESUME BULLETS — FULL STACK DEVELOPER
+--------------------------------------------------------------------------------
+- Designed and delivered wvmodule end-to-end, connecting a responsive React 19 / Next.js 15 frontend with a hardened Node.js API endpoint and pure TypeScript electromagnetic/DSA computation engines.
+- Engineered a composable mode-exploration workflow linking geometry inputs, real-time single-mode bandwidth classification, binary-search filtering, one-click modal table-to-field navigation, and 2-port RF network sweeps.
+- Implemented client- and server-side safety controls spanning Zod validation, rate/payload limits, CSV formula-injection neutralization, capped HiDPI canvas scaling, and zero-NaN numerical invariants.
+- Built and verified the complete application for zero-secret Vercel deployment on Node.js 22 LTS with Turbopack builds, ESLint 9, TypeScript strict mode, and 28 passing Vitest tests.
+
+8. OTHER RELEVANT ROLES (SECURITY / PERFORMANCE / COMPUTATIONAL ENGINEERING)
+--------------------------------------------------------------------------------
+- Hardened a full-stack scientific web app against web and resource-exhaustion threats via CSP/HSTS headers, 4 KB streaming request caps, bounded per-IP rate limiting, and RFC-4180 CSV formula-injection neutralization.
+- Modeled analytical closed-form TE/TM rectangular waveguide physics (fc, beta, vp, vg, Z_TE/Z_TM, lambda_g, alpha) verified across standard WR-90 (X-Band), WR-137 (C-Band), and degenerate WR-62 (Ku-Band, a = 2b) configurations.
+- Eliminated numerical singularities in 2-port RF network sweeps (f = fc cutoff division-by-zero, tan(pi/2) impedance poles, hyperbolic cosh/sinh overflow for alpha*L > 300) using exact analytical boundary limits and clamping guards.
+- Profiled custom sorting and clustering performance up to 5,100 modes (m_max = n_max = 50), achieving 5.21 ms sort latency with 47,150 comparisons and keeping client UI responsive via lazy loading and LRU caching.
+
+9. SKILLS & ATS KEYWORDS
+--------------------------------------------------------------------------------
+- Programming Languages: TypeScript (strict), JavaScript (ES6+ / Node.js), HTML5, CSS3/PostCSS
+- Frameworks & Libraries: Next.js 15 (App Router, Turbopack), React 19, Tailwind CSS v4, Zod 4, Recharts 3, Lucide React, Vitest 5
+- Frontend & Visualization: HTML5 Canvas (HiDPI 3D/2D Rendering), Custom SVG (Smith Chart), CST Jet Colormap, Dynamic Imports / Code Splitting, Client-Side LRU Cache, Responsive Design, Theme Management (FOUC-Free), Accessibility (Focus Trap, Keyboard Navigation), @media print Reporting
+- Backend & Security: REST APIs, Node.js Serverless Functions, Streaming Body Limits, Sliding-Window Rate Limiting, Schema Validation, Content Security Policy (CSP), HSTS, CSV Formula-Injection Neutralization
+- Algorithms & Data Structures: Stable Merge Sort (O(N log N)), Binary Search (O(log N + k)), Single-Pass Degenerate Clustering (O(N)), Composable Filter Pipelines, Complexity Telemetry
+- RF & Electromagnetics: Rectangular Waveguides (WR-90, WR-137, WR-62), TE/TM Modes, Cutoff Frequency, Phase/Group Velocity, Wave Impedance, Maxwell E/H Fields, 2-Port ABCD Matrices, S-Parameters (S11/S21), VSWR, Smith Chart, Reflection Coefficient
+- DevOps & Tools: Vercel, Node.js 22 LTS, ESLint 9, Git, GitHub, Automated Testing
+
+10. LINKS & REFERENCES
+--------------------------------------------------------------------------------
+- Live Deployment: https://wvmodule.hassansindhi.in
+- GitHub Profile: https://github.com/Hassan-code1
+- Developer Profile: https://www.linkedin.com/in/hassansindhi/
+================================================================================

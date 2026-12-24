@@ -1,0 +1,91 @@
+================================================================================
+HUFFMAN TEXT COMPRESSOR & DISTRIBUTED LOAD BALANCER
+================================================================================
+
+1. OVERVIEW
+--------------------------------------------------------------------------------
+- Description: High-performance, full-stack file compression web platform and educational algorithm visualizer. Combines a custom C++17 compression engine, an asynchronous Node.js/Express API gateway, a React 19 SPA, and a Dockerized Nginx reverse proxy/load balancer.
+- Problem Solved: Eliminates the "black box" nature of data compression by exposing real-time Shannon entropy metrics, bit streams, and dynamic tree structures; solves Node.js CPU starvation and OS context-switching thrashing when serving heavy compression workloads over HTTP.
+- Tech Stack:
+  - Engine: C++17 (STL priority_queue, bitwise operations, custom 64-bit I/O buffers)
+  - Backend: Node.js, Express.js 5, Multer, Zlib, Child Process IPC
+  - Frontend: React 19, Vite, Tailwind CSS 4, GSAP, Axios, Lucide React
+  - DevOps & Infrastructure: Docker, Nginx (Alpine), Linux/Debian, Vercel, Render
+  - Benchmarking: Custom Node.js load testing harness, OS resource telemetry
+
+2. MAIN FEATURES
+--------------------------------------------------------------------------------
+- Dual-Mode Processing: Compresses raw text or arbitrary files (TXT, JSON, binary) into a proprietary .huff format and decompresses back to bit-exact originals.
+- Canonical Huffman Engine: Generates optimal prefix-free codes via min-heap priority queues; encodes canonical codebook as a compact 256-byte header rather than serializing the entire tree topology.
+- Run-Length Encoding (RLE) Pre-Processor: Employs dynamic sentinel byte detection to compress repeating character sequences before Huffman encoding.
+- Interactive SVG Tree Visualizer: Calculates hierarchical coordinates dynamically; hovering any character highlights its exact root-to-leaf binary traversal path (0s and 1s).
+- Shannon Entropy & Efficiency Dashboard: Calculates theoretical entropy H(X) = -∑ P(x) log2 P(x), displaying actual bits/symbol vs. theoretical Shannon limits and coding efficiency percentage.
+- Animated Tree Construction: Playable, scrubbable GSAP-animated playback of the min-heap forest-merge algorithm with step-by-step merge explanations.
+- Bit-Stream Magnifying Glass: Inspects individual output bits (0/1) for the first 80 symbols with synchronized bi-directional character-to-bit hover mapping.
+- Comparative Benchmark Panel: Evaluates output sizes and ratios across Uncompressed, Canonical Huffman, Huffman + RLE, and built-in Gzip.
+
+3. TECHNICAL HIGHLIGHTS
+--------------------------------------------------------------------------------
+- 64-Bit BitWriter / BitReader: Accumulates variable-length bit strings in a uint64_t buffer, flushing to disk in 8-byte chunks using bitwise masking and shifting, minimizing stream I/O overhead.
+- Bounded Concurrency Queue: Implemented an in-memory task queue in Node.js throttling active C++ child processes to 4 (matching vCPU limits), preventing OS context switching and CPU starvation.
+- Canonical Tree Serialization: Avoids storing tree shapes by sorting symbols by code length and lexicographical order, reducing header overhead to a fixed 258-byte footprint (2B RLE metadata + 256B code lengths).
+- Automated Storage Lifecycle (TTL): Employs a dual-cleanup strategy with a 15-minute post-request auto-deletion timer and a server startup sweep purging orphaned temp files older than 1 hour.
+- Dynamic SNI Routing in Nginx: Configured Nginx split_clients for 50/50 round-robin routing using dynamic variable proxy_pass (proxy_ssl_server_name on) to resolve Cloudflare/Render upstream SSL proxying issues.
+- Structured IPC Telemetry: C++ outputs single-line JSON_RESULT strings to stdout containing frequencies, tree structure, merge steps, and bit previews for direct consumption by the Node.js API.
+
+4. RESUME BULLETS — SDE / SOFTWARE ENGINEER
+--------------------------------------------------------------------------------
+- Engineered an end-to-end compression platform using a C++17 Huffman engine, Node.js REST API, and React 19, achieving 45.8% space reduction on standard text and 99.7% on repetitive 50MB files.
+- Optimized low-level bit packing by developing a 64-bit BitWriter accumulating bits in a uint64_t buffer, reducing file system flush calls by batching writes into 8-byte blocks.
+- Designed an in-memory bounded concurrency queue (MAX_CONCURRENT_TASKS=4) in Node.js, eliminating CPU thrashing and increasing API throughput by 10.6% (8.15 to 9.02 req/s) under 100 concurrent requests.
+- Implemented Canonical Huffman code reconstruction to serialize codebooks within a fixed 256-byte header, eliminating variable tree-structure overhead in the compressed binary format.
+- Built an automated performance benchmarking harness to profile I/O, process execution, and memory across 1KB–50MB payloads, identifying OS context switching as the primary bottleneck under load.
+
+5. RESUME BULLETS — BACKEND DEVELOPER
+--------------------------------------------------------------------------------
+- Developed a high-throughput Node.js/Express REST API orchestrating CPU-intensive C++ worker processes via asynchronous child-process execution and stdout stream parsing.
+- Implemented a bounded task queue limiting concurrent C++ compression jobs to 4 workers, maintaining a 99.8% request success rate across 500 requests at 100 concurrent connections.
+- Engineered automated file lifecycle management using Multer disk streaming, 15-minute auto-expiry timers, and server startup cleanup sweeps to eliminate disk leakage.
+- Secured file retrieval endpoints against directory traversal attacks by implementing strict path.basename resolution on temporary download lookups.
+- Integrated runtime Gzip benchmarking alongside Huffman compression pipelines, returning multi-algorithm telemetry, code maps, and download links in a single JSON payload.
+
+6. RESUME BULLETS — FRONTEND DEVELOPER
+--------------------------------------------------------------------------------
+- Built a responsive single-page application with React 19, Vite, and Tailwind CSS 4, delivering dark-mode glassmorphic aesthetics and real-time algorithm visualization dashboards.
+- Developed an interactive SVG Huffman tree visualizer that dynamically computes hierarchical node coordinates and highlights prefix-free binary paths on character hover.
+- Created an interactive Shannon Entropy dashboard calculating theoretical information limits H(X) and displaying live coding efficiency gauges and multi-algorithm size comparisons.
+- Implemented a step-by-step min-heap tree construction visualizer using GSAP timeline animations with interactive playback, stepping, and scrubbing controls.
+- Engineered a bit-stream ribbon component that flattens variable-length binary output into interactive, clickable bit cells with synchronized character-code highlighting.
+
+7. RESUME BULLETS — FULL STACK DEVELOPER
+--------------------------------------------------------------------------------
+- Architected and delivered a full-stack text and binary file compressor combining a low-level C++17 engine, an Express.js API gateway, and a modern React 19 frontend.
+- Designed end-to-end multipart upload and download pipelines, streaming client files through disk-managed buffers and executing binary compression jobs with progress feedback.
+- Integrated low-level algorithmic telemetry with rich UI components, transforming raw stdout JSON into interactive SVG trees, entropy meters, and animated algorithm walkthroughs.
+- Containerized the application stack using Docker and configured Nginx load balancing to proxy client traffic across cloud-deployed backend replicas and a Vercel frontend.
+
+8. OTHER RELEVANT ROLES (DEVOPS / SYSTEMS / PERFORMANCE)
+--------------------------------------------------------------------------------
+- Configured a Dockerized Nginx reverse proxy using split_clients for 50/50 traffic distribution, implementing dynamic SNI proxying to enable secure HTTPS communication with cloud backends.
+- Architected a stress-testing suite in Node.js measuring p50/p90/p95 latencies, error rates, and CPU utilization up to 100 concurrent virtual users, verifying an SLA of <10s p95 up to 50 concurrent requests.
+- Formulated an optimization strategy replacing synchronous fs.readFileSync with asynchronous streams, preventing Node.js event-loop blockages during multi-megabyte file uploads.
+- Containerized a hybrid Node.js and C++ environment using Linux multi-stage Dockerfiles, managing native g++ toolchain dependencies and automated binary builds.
+
+9. SKILLS & ATS KEYWORDS
+--------------------------------------------------------------------------------
+- Programming Languages: C++ (C++17), JavaScript (ES6+ / Node.js), HTML5, CSS3/PostCSS
+- Backend & APIs: Node.js, Express.js 5, Multer, REST APIs, Child Process IPC, Asynchronous Programming, Zlib
+- Frontend & UI: React 19, Vite, Tailwind CSS 4, GSAP (GreenSock), SVG Rendering, Axios, Lucide Icons, Responsive Design
+- Systems & Algorithms: Canonical Huffman Coding, Run-Length Encoding (RLE), Priority Queues (Min-Heap), Bitwise Operations (BitWriter/BitReader), Prefix-Free Codes, Shannon Entropy, Tree Traversal, Information Theory
+- Concurrency & Architecture: Bounded Task Queue, Process Orchestration, OS Context Switching, Event Loop Management, Storage TTL Garbage Collection, Dynamic SNI Routing, Reverse Proxying, Load Balancing
+- DevOps & Tools: Docker, Nginx (Alpine), Linux/Debian, Git, GitHub, Vercel, Render
+- Performance & Testing: Load Testing, Stress Testing, Throughput (Req/s), Latency Percentiles (p50/p90/p95/p99), CPU/Memory Profiling
+
+10. LINKS & REFERENCES
+--------------------------------------------------------------------------------
+- Live Deployment: https://text-compressor-frontend.vercel.app/
+- GitHub Frontend: https://github.com/Hassan-code1/text_compressor_frontend
+- GitHub Backend: https://github.com/Hassan-code1/text_compressor_backend
+- GitHub Load Balancer: https://github.com/Hassan-code1/text_compressor_nginxAsLoadBalancer
+- Developer Profile: https://www.linkedin.com/in/hassansindhi/
+================================================================================

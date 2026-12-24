@@ -158,7 +158,7 @@ const ActionDock = () => {
   }, []);
 
   return (
-    <div className="fixed left-1/2 bottom-6 -translate-x-1/2 z-50 pointer-events-none pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed left-1/2 bottom-4 sm:bottom-6 -translate-x-1/2 z-50 pointer-events-none pb-[env(safe-area-inset-bottom)]">
       <div 
         className="pointer-events-auto flex flex-row items-end gap-3 px-3 py-2 bg-[#050505]/80 backdrop-blur-md border border-[#222222] rounded-2xl shadow-2xl"
         onMouseMove={(e) => {

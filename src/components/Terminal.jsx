@@ -1,8 +1,11 @@
-import React, { useState, useRef, useEffect } from 'react';
-import SkillStackGame from './SkillStackGame';
+import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import SectionHeader from './SectionHeader';
+import { useMotion } from '../context/MotionContext';
+
+const SkillStackGame = lazy(() => import('./SkillStackGame'));
 
 const Terminal = () => {
+  const { scrollTo: lenisScrollTo, pauseScroll, resumeScroll } = useMotion();
   const [showGame, setShowGame] = useState(false);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState([
@@ -43,14 +46,18 @@ const Terminal = () => {
     }, 500);
   };
 
+  useEffect(() => {
+    if (showGame) pauseScroll();
+    else resumeScroll();
+  }, [showGame, pauseScroll, resumeScroll]);
+
   const scrollToSection = async (id, name) => {
     setIsProcessing(true);
     setHistory(prev => [...prev, { type: 'system', text: `[INFO] Locating module: ${name}...` }]);
     
     await new Promise(resolve => setTimeout(resolve, 400));
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    const found = lenisScrollTo(id);
+    if (found) {
       setHistory(prev => [...prev, { type: 'system', text: `[OK] Navigated to ${name}.` }]);
     } else {
       setHistory(prev => [...prev, { type: 'system', text: `[ERR] Module ${name} not found in DOM.` }]);
@@ -139,7 +146,7 @@ const Terminal = () => {
           await scrollToSection('skills', 'SYSTEM_DEPENDENCIES');
           break;
         case 'education':
-          await scrollToSection('education', 'LIVE_SERVER_LOGS');
+          await scrollToSection('education', 'EDUCATION_NODES');
           break;
         case 'contact':
           await scrollToSection('contact', 'CONTACT_NODE');
@@ -158,7 +165,11 @@ const Terminal = () => {
   };
 
   return (
-    <section id="terminal" className="w-full flex flex-col h-[500px] md:h-[600px]">
+    <section
+      id="terminal"
+      className="w-full flex flex-col"
+    >
+      <div data-cinema-inner className="w-full flex flex-col h-[62vh] sm:h-[68vh] min-h-[380px] sm:min-h-[460px] max-h-[600px]">
       <SectionHeader id="02" title="TERMINAL_SESSION" />
       
       <div 
@@ -174,16 +185,42 @@ const Terminal = () => {
               [ EXIT_GAME ]
             </button>
             <div className="flex-1 w-full flex items-center justify-center p-4">
-              <SkillStackGame />
+              <Suspense
+                fallback={
+                  <div className="font-mono text-xs text-[#6E737D]">
+                    LOADING_SKILLSTACK_ENGINE...
+                  </div>
+                }
+              >
+                <SkillStackGame />
+              </Suspense>
             </div>
           </div>
         )}
 
-        <div className="absolute top-2 right-4 text-[10px] text-[#6E737D] opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity pointer-events-none">
+        <div data-motion-tag className="absolute top-2 right-4 text-[10px] text-[#6E737D] opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity pointer-events-none">
           <span className="hidden md:inline">● ● ●</span> TERMINAL / SESSION
         </div>
 
-        <div ref={scrollRef} className="flex-1 overflow-x-hidden overflow-y-auto terminal-scrollbar mb-2 flex flex-col gap-1 pr-2">
+        <div
+          ref={scrollRef}
+          onWheel={(e) => {
+            const el = scrollRef.current;
+            if (!el) return;
+            const hasOverflow = el.scrollHeight > el.clientHeight + 1;
+            if (!hasOverflow) return;
+            const atTop = el.scrollTop <= 0;
+            const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+            const scrollingUp = e.deltaY < 0;
+            const scrollingDown = e.deltaY > 0;
+            // Only keep wheel inside Terminal when there is real overflow in that direction;
+            // otherwise let Lenis scroll the page freely (zero scroll freeze!).
+            if ((scrollingUp && !atTop) || (scrollingDown && !atBottom)) {
+              e.stopPropagation();
+            }
+          }}
+          className="flex-1 overflow-x-hidden overflow-y-auto terminal-scrollbar mb-2 flex flex-col gap-1 pr-2"
+        >
           {history.map((line, i) => (
             <div key={i} className="mb-1 break-words">
               {line.type === 'user' && <span className="text-[#EDEDED]">{line.text}</span>}
@@ -205,7 +242,7 @@ const Terminal = () => {
           )}
         </div>
         
-        <div className="flex gap-2 items-center text-[#EDEDED] border-t border-[#222222] pt-3 mt-1">
+        <div data-motion-tag className="flex gap-2 items-center text-[#EDEDED] border-t border-[#222222] pt-3 mt-1">
           <span className="text-[#00ADD8] whitespace-nowrap">root@hassan:~$</span>
           <input
             ref={inputRef}
@@ -223,6 +260,7 @@ const Terminal = () => {
             placeholder={isProcessing ? "PROCESSING..." : ""}
           />
         </div>
+      </div>
       </div>
     </section>
   );

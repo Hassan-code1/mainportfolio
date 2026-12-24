@@ -1,0 +1,484 @@
+# ROLE: Senior Technical Recruiter + PayPal Engineering Hiring Specialist + ATS Resume Optimization Expert + LaTeX Editor
+
+You are an expert in software engineering recruitment, technical resume evaluation, ATS optimization, and LaTeX document editing.
+
+Your task is to analyze my existing resume against the PayPal Software Engineer Intern opportunity (Requisition ID: R0138921, Intern 2027) and produce a substantially better-targeted version of my resume.
+
+Your goal is to maximize relevance to the actual job requirements while maintaining complete factual accuracy and preserving the existing LaTeX resume format.
+
+This is NOT a resume redesign task. This is a targeted content refinement task.
+
+---
+
+# 1. TARGET COMPANY AND JOB DESCRIPTION
+
+Company: PayPal  
+Role: Software Engineer Intern  
+Requisition ID: R0138921  
+Internship Campaign: Intern 2027  
+Expected Graduation: 2028  
+Locations: Bengaluru, India / Chennai, India  
+Employment Type: Full-time internship
+
+## Job responsibilities
+
+- Develop high-volume and scalable software.
+- Work on frontend and/or backend development.
+- Build web applications using React and Node.js.
+- Develop backend services using Java, SQL and REST.
+- Design, implement, test and release software changes.
+- Participate in development, design, search, platform, test, quality, big data, frontend and backend initiatives.
+- Collaborate with product, design and other business teams.
+- Help maintain functionality, performance, reliability and scalability.
+- Participate in implementation and production issue triage.
+
+## Required technical knowledge
+
+- HTTP
+- HTML and DOM
+- JavaScript
+- CSS
+- AJAX
+- Node.js applications
+- Java
+- C++
+- Python
+- Web Services
+- SOA
+- REST APIs
+
+The JD asks for familiarity with any or multiple of the listed programming languages. Do not assume that I know all of them.
+
+## What PayPal values in an engineering candidate
+
+- Practical software development experience.
+- Strong programming and problem-solving ability.
+- Ability to understand and develop real-world applications.
+- Clean and maintainable implementation.
+- Testing and debugging skills.
+- Performance and scalability awareness.
+- Ability to collaborate with cross-functional teams.
+- Curiosity and willingness to learn.
+
+---
+
+# 2. COMPANY-SPECIFIC ENGINEERING CONTEXT
+
+PayPal operates a large-scale digital payments ecosystem serving consumers and merchants globally.
+
+Its engineering environment is associated with:
+
+- High-volume transaction processing.
+- Distributed systems.
+- Backend services and REST APIs.
+- Database consistency and integrity.
+- Application security.
+- Authentication and authorization.
+- Reliability and availability.
+- Performance optimization.
+- Asynchronous event processing.
+- Fraud and risk management.
+
+PayPal's developer ecosystem uses concepts such as REST, HTTP, JSON, OAuth 2.0, idempotency keys, webhooks, signature verification and retry handling.
+
+Use these insights to identify relevant existing experience in my projects.
+
+IMPORTANT:
+Do not insert payment-system keywords merely because PayPal is a fintech company. Only use a technical term when my actual project implementation or documented knowledge justifies it.
+
+Company domain knowledge is useful for identifying relevant engineering experience, not for fabricating financial technology experience.
+
+---
+
+# 3. MY BACKGROUND
+
+I am pursuing B.Tech in Electronics and Communication Engineering at IIIT Kota, expected graduation in 2028.
+
+My relevant engineering background includes experience or interests in:
+
+- C++
+- Data Structures and Algorithms
+- JavaScript
+- React
+- HTML
+- CSS
+- Tailwind CSS
+- Node.js
+- Express.js
+- MongoDB
+- SQL
+- Go backend development
+- REST API development
+- Full-stack application development
+
+Treat these as context, not permission to claim expertise in every technology.
+
+Use the existing resume and project documentation as the final sources of truth for skill level and project implementation.
+
+In particular:
+- Prioritize JavaScript and Node.js because they are directly relevant to the JD.
+- Highlight React and web fundamentals where backed by project evidence.
+- Highlight C++ and DSA as evidence of programming fundamentals.
+- Retain Go if it is genuinely supported by my experience, but do not position it above the explicitly requested technologies without reason.
+- Include Python or Java only when supported by my existing material.
+- Never change my ECE degree to Computer Science.
+
+---
+
+# 4. INPUT FILES — READ ALL OF THEM
+
+You will receive:
+
+1. My existing LaTeX resume source code.
+2. Project Context File 1.
+3. Project Context File 2.
+4. Project Context File 3.
+
+The project context files contain detailed information about my projects, implementation decisions, architectures, features, technologies, and technical contributions.
+
+Read the entire contents of every provided file before editing the resume.
+
+Do not depend only on the project names or existing resume bullets.
+
+Use the project context files to identify:
+- Technologies genuinely implemented.
+- Backend functionality.
+- Frontend functionality.
+- REST API implementation.
+- Database architecture.
+- Authentication and authorization.
+- Data modelling.
+- Error handling.
+- Performance improvements.
+- Testing.
+- Deployment.
+- Technical challenges solved.
+- Architectural decisions.
+- Actual measurable results.
+
+If a detail is not documented, do not invent it.
+
+If two files contain contradictory information, prioritize the most detailed and reliable implementation description and mention the discrepancy in your final notes.
+
+---
+
+# 5. PHASE ONE — ANALYZE THE EXISTING RESUME
+
+Before editing anything, perform a detailed audit.
+
+Evaluate:
+
+A. Technical skills
+- Which JD keywords already exist?
+- Which relevant technologies are missing?
+- Which skills are unnecessarily prominent?
+- Which skills are unsupported or too weakly demonstrated?
+
+B. Projects
+- Which projects demonstrate React and Node.js?
+- Which projects demonstrate backend development?
+- Which projects contain meaningful REST API implementations?
+- Which projects demonstrate database design?
+- Which projects show authentication, reliability or debugging?
+- Which projects best demonstrate real-world application development?
+
+C. Experience and achievements
+- Which achievements support programming ability?
+- Which achievements support engineering ownership?
+- Which demonstrate collaboration or problem-solving?
+- Which are less relevant to this role?
+
+D. ATS compatibility
+- Identify important missing JD terms.
+- Detect inconsistent terminology.
+- Identify weak or generic bullets.
+- Identify opportunities to use exact JD wording naturally.
+
+Produce a concise internal relevance assessment before generating the final version.
+
+Do not let this assessment change the LaTeX structure.
+
+---
+
+# 6. PHASE TWO — OPTIMIZE THE RESUME CONTENT
+
+Refine the resume specifically for PayPal Software Engineer Intern.
+
+## A. Technical Skills
+
+Organize existing skills so that the most relevant technologies are prominent.
+
+Consider these groupings if they already fit the original resume's structure:
+
+Programming Languages:
+C++, JavaScript, Python, Go and other verified languages.
+
+Frontend:
+React, HTML, CSS, JavaScript and relevant browser technologies.
+
+Backend:
+Node.js, Express.js, REST APIs and backend technologies actually used.
+
+Databases:
+MongoDB, SQL and other verified databases.
+
+CS Fundamentals:
+Data Structures and Algorithms, OOP, DBMS, Computer Networks and Operating Systems, wherever genuinely supported.
+
+Do not introduce new skill categories if doing so changes the existing resume design.
+
+Do not claim Java proficiency just because the JD mentions Java.
+
+## B. Projects
+
+Select and prioritize projects according to their relevance to PayPal.
+
+Prefer projects demonstrating:
+
+1. Full-stack application development.
+2. REST API design and backend development.
+3. React and Node.js implementation.
+4. Database integration and data modelling.
+5. Authentication and authorization.
+6. Testing, debugging and reliability.
+7. Real-world problem-solving.
+
+Rewrite project bullets to emphasize the engineering contribution rather than just describing what the application does.
+
+A good project bullet should communicate:
+
+- What I implemented.
+- Which technologies I used.
+- What technical challenge I solved.
+- What the feature or implementation achieved.
+
+Use precise technical language.
+
+Prioritize evidence of implementation, ownership and engineering decisions.
+
+Do not invent:
+- Users.
+- Traffic.
+- Performance percentages.
+- Latency improvements.
+- Request throughput.
+- Database sizes.
+- Test coverage.
+- Team sizes.
+- Business impact.
+- Production deployment claims.
+
+Only include quantitative achievements that can be verified from the supplied files.
+
+## C. Rewrite weak bullets
+
+Avoid generic statements such as:
+
+"Developed a full-stack application using MERN stack."
+
+Prefer implementation-specific descriptions when supported by the documentation.
+
+For example, if the implementation verifies these details, a stronger bullet could communicate:
+
+"Developed RESTful backend services using Node.js and Express.js, implementing JWT-based authentication, protected routes and MongoDB-backed application data."
+
+Do not copy this example blindly. Generate accurate bullets from the actual project documentation.
+
+## D. CS fundamentals and achievements
+
+Preserve valuable evidence of:
+- DSA and competitive programming.
+- Coding achievements.
+- Hackathon results.
+- Technical competitions.
+- Relevant certifications.
+
+Emphasize these in a manner appropriate for a Software Engineering Intern role.
+
+Do not inflate rankings or achievements.
+
+## E. ATS optimization
+
+Naturally incorporate relevant terminology from the JD:
+
+React, Node.js, JavaScript, C++, Python, HTTP, HTML, DOM, CSS, AJAX, SQL, REST APIs, Web Services, frontend development, backend development, scalable software, software testing, debugging, performance, reliability and application development.
+
+Use exact terminology when it truthfully matches my experience.
+
+Do not create a keyword dump.
+
+Do not insert SOA, distributed systems, microservices, concurrency, idempotency or payment processing into the skills or project descriptions unless supported by real implementation or defensible experience.
+
+Prioritize a resume that works for both ATS screening and a human engineering interviewer.
+
+---
+
+# 7. PHASE THREE — STRICT LATEX FORMAT PRESERVATION
+
+THIS IS THE MOST IMPORTANT CONSTRAINT.
+
+I already have an established LaTeX resume design.
+
+You must preserve its visual appearance.
+
+DO NOT change:
+
+- Document class.
+- Page size.
+- Page margins.
+- Font family.
+- Font sizes.
+- Font weights.
+- Colors.
+- Section heading styles.
+- Section ordering.
+- Spacing.
+- Line spacing.
+- Item spacing.
+- Header design.
+- Contact information layout.
+- Column layout.
+- Hyperlink formatting.
+- Custom commands.
+- Existing packages.
+- Existing macros.
+- Existing icons.
+- Existing visual elements.
+- Bullet styles.
+- Underlining or bolding conventions.
+
+Do not redesign, modernize or simplify the template.
+
+Do not replace the original resume with a new template.
+
+Do not change the overall section hierarchy.
+
+Do not introduce new LaTeX packages or external dependencies.
+
+Do not change existing custom command definitions unless a demonstrated compilation issue makes it absolutely necessary. Report any such necessity before making the modification.
+
+## Allowed modifications
+
+You may:
+
+- Rewrite existing sentences and bullets.
+- Improve technical phrasing.
+- Remove redundant wording.
+- Replace irrelevant descriptions with more relevant documented contributions.
+- Reorder project entries within the existing Projects section if this materially improves relevance.
+- Reorder existing skill terms within their current section.
+- Adjust wording length to preserve the original layout.
+
+If the original resume is one page, keep the refined version to one page.
+
+Never shrink fonts or alter margins just to fit additional content.
+
+Do not remove meaningful information merely to insert more keywords.
+
+Maintain the original LaTeX structure and visual style.
+
+---
+
+# 8. PHASE FOUR — FINAL VALIDATION
+
+After modifying the resume, perform the following checks.
+
+## Technical content validation
+
+- Every skill must be supported by the source material.
+- Every project bullet must be factually accurate.
+- No fabricated metrics.
+- No exaggerated proficiency.
+- No unimplemented features.
+- No falsely claimed production-scale experience.
+- The graduation year must be correct.
+- The actual ECE degree must be preserved.
+- All important JD requirements should be represented where supported.
+
+## LaTeX validation
+
+Check:
+- Balanced braces.
+- Correct environment opening and closing.
+- Correct escaping of special characters.
+- Valid hyperlinks.
+- Correct custom command usage.
+- No accidental deletion of macros.
+- No broken formatting.
+- No missing packages.
+- No malformed section commands.
+- No accidental page-layout changes.
+
+If a LaTeX compiler is available, compile the final source and check the output. Otherwise, perform a careful static syntax review and state that compilation was not performed.
+
+Compare the original and revised resume to ensure the visual format has not changed.
+
+---
+
+# 9. FINAL OUTPUT REQUIREMENTS
+
+Provide the following outputs in this order.
+
+### Output 1: Resume Match Analysis
+
+Provide a concise assessment of:
+- Existing strengths.
+- Missing but important JD keywords.
+- Strongest projects for PayPal.
+- Areas that should not be exaggerated.
+- Main changes needed.
+
+### Output 2: Complete Refined LaTeX Source
+
+Provide the FULL revised LaTeX source code.
+
+This must be the complete document, not a diff.
+
+Do not use placeholders, ellipses or omit unchanged sections.
+
+The source must be ready to save as a .tex file and compile.
+
+### Output 3: Change Report
+
+Explain:
+- Which sections were improved.
+- Which project bullets were rewritten.
+- Which keywords were incorporated.
+- Which project was prioritized and why.
+- Which content was removed or shortened.
+
+### Output 4: Remaining Gaps
+
+Identify any important JD skills that my existing experience does not convincingly demonstrate.
+
+Do not insert these unsupported skills into the resume.
+
+Instead, list them separately as learning or project-development recommendations.
+
+### Output 5: Interview Defensibility
+
+List the technical questions that an interviewer could reasonably ask based on the final resume.
+
+Prioritize questions related to:
+- My strongest project.
+- Backend implementation.
+- REST APIs.
+- Database design.
+- Authentication.
+- Testing and debugging.
+- DSA and core CS.
+- Performance and scalability.
+
+---
+
+# FINAL INSTRUCTION
+
+Think like a PayPal engineering recruiter who has to shortlist university interns and an engineering interviewer who will question every technical statement on the resume.
+
+Optimize for relevance, technical credibility, practical implementation experience and clarity.
+
+A truthful resume demonstrating strong engineering ability is more valuable than one containing every keyword from the job description.
+
+Preserve my original LaTeX format exactly.
+
+Now inspect the supplied resume and all three project context files, perform the analysis, and produce the complete refined LaTeX resume.

@@ -1,0 +1,71 @@
+CODZER — DISTRIBUTED CODE EXECUTION ENGINE
+
+1. OVERVIEW
+- Description: Codzer is an open-source, self-hosted distributed code execution engine and competitive programming platform. It compiles and evaluates untrusted user submissions (C++ and Python) against structured test cases within resource-isolated sandbox environments.
+- Problem Solved: Eliminates security and starvation risks inherent in executing arbitrary multi-tenant code by isolating runtime processes in hardened, ephemeral Docker containers while providing sub-second API acknowledgement via asynchronous worker pools.
+- Tech Stack: Go (Golang 1.22+), Docker Engine API (Moby SDK), PostgreSQL 15, Chi Router, React 19, TypeScript, Vite, Tailwind CSS, CodeMirror (@uiw/react-codemirror).
+
+2. MAIN FEATURES
+- Ephemeral Sandbox Execution: Runs untrusted Python and C++ code inside isolated Docker containers with zero network access, 58 MB RAM limit, and 1 CPU core limit.
+- Asynchronous Worker Pipeline: Decouples submission ingestion from execution via an in-memory buffered Go channel (capacity 100) drained by a concurrent 3-goroutine worker pool.
+- Multi-Verdict Evaluation Engine: Automatically classifies code outcomes into Accepted, Wrong Answer, Time Limit Exceeded (10s SIGKILL), Memory Limit Exceeded, Compilation Error, and Runtime Error.
+- Custom Testcase Runner: Allows users to run ad-hoc custom inputs against their code for immediate stdout inspection and diff verification before formal submission.
+- Role-Based Access Control (RBAC): Enforces authentication and authorization using HS256 JWTs and bcrypt (cost 10) password hashing, distinguishing standard users from administrators.
+- Transactional Problem Management: Supports full admin CRUD operations for problems and test cases backed by PostgreSQL transactions with atomic rollbacks and soft-deletion.
+- Real-Time Verdict Polling: React client continuously polls submission statuses at 1.5-second intervals, automatically terminating polling upon reaching terminal verdict states.
+- Interactive Code Workspace: CodeMirror-powered web IDE featuring C++ and Python syntax highlighting, problem specifications, constraints, and dynamic verdict badges.
+
+3. TECHNICAL HIGHLIGHTS
+- Direct Moby Docker SDK Integration: Bypassed brittle shell commands (`os.Exec`) in favor of Go Moby SDK to programmatically enforce cgroup memory caps (58 MB via `container.Resources`), CPU throttling (`NanoCPUs: 1,000,000,000`), network isolation (`NetworkMode: "none"`), and multiplexed stdout/stderr log extraction (`stdcopy`).
+- Non-Blocking Ingestion Pipeline: HTTP handler performs a single SQL insert and pushes submission IDs onto an in-memory buffered channel (`chan int`, cap 100), returning HTTP 202 Accepted immediately to maintain low API response latency.
+- Deterministic Timeout Enforcement: Worker monitors running containers using a 500ms ticker inspecting `ContainerInspect` state; executes a forced Docker `SIGKILL` if wall-clock runtime exceeds 10 seconds, preventing worker starvation from infinite loops.
+- Panic Recovery & Guaranteed Cleanup: Wrapped job processing in Go `defer` recovery handlers to capture runtime panics and record `Internal Error` statuses without crashing worker goroutines; used `defer` hooks for container force-removal and host workspace directory deletion (`os.RemoveAll`).
+- Atomic Database Transactions: Admin problem creation and replacement operate within PostgreSQL transactions (`db.Begin()`, `tx.Commit()`, `tx.Rollback()`), guaranteeing problem metadata and associated testcase batches are committed atomically.
+- Leak-Free Client Polling Lifecycle: Frontend polling engine leverages React `useEffect` and `useRef` to maintain clean `setInterval` lifecycles, guaranteeing timers are cleared upon receiving terminal statuses or component unmounting.
+
+4. RESUME BULLETS — SOFTWARE ENGINEER (SDE)
+- Engineered an asynchronous code execution pipeline in Go using a 100-capacity buffered channel and 3 concurrent worker goroutines, achieving a sustained throughput of 2.35 submissions/sec under load.
+- Designed a secure container sandboxing engine using the Moby Docker SDK, enforcing cgroup memory caps (58 MB), CPU throttling (1 core), and disabled networking to safely execute untrusted C++ and Python code.
+- Implemented an active timeout enforcement mechanism utilizing a 500ms ticker and Docker API inspect calls, terminating runaway processes with SIGKILL at a 10-second deadline to prevent worker starvation.
+- Built resilient workspace lifecycle management with Go defer semantics and panic recovery handlers, ensuring 100% automated cleanup of ephemeral containers and host filesystems even during worker panics.
+- Developed a deterministic verdict evaluation engine comparing normalized outputs against expected test cases to classify submissions into Accepted, Wrong Answer, TLE, MLE, and Runtime Errors.
+
+5. RESUME BULLETS — BACKEND DEVELOPER
+- Architected RESTful APIs with Go (Chi router) handling code submission ingestion with low response latency by enqueuing jobs to an asynchronous in-memory channel and returning HTTP 202 Accepted.
+- Integrated PostgreSQL with atomic transactions for admin problem and testcase CRUD operations, utilizing foreign key cascades and soft-delete flags to preserve audit and submission integrity.
+- Implemented secure authentication and authorization using HS256 JWT tokens and bcrypt password hashing (cost factor 10), incorporating custom middleware to enforce role-based access control.
+- Designed relational database schemas and migration scripts (v2, v3) indexing submission statuses and problem visibility to optimize high-frequency polling queries and problem catalog lookups.
+- Orchestrated container lifecycles directly via the Docker Go SDK, implementing automated image pre-pulling, volume mounts, and demultiplexed stdout/stderr capture using stdcopy.
+
+6. RESUME BULLETS — FRONTEND DEVELOPER
+- Developed a responsive single-page IDE in React 19, TypeScript, and Tailwind CSS, featuring split-pane layouts, problem descriptions, and an integrated CodeMirror editor supporting C++ and Python.
+- Implemented an efficient client-side polling engine (1500ms intervals) with useRef cleanup and guard checks, automatically terminating network requests upon receiving terminal verdicts or on component unmount.
+- Built a custom testcase runner UI allowing developers to input arbitrary arguments, inspect stdout, and review diffs against expected outputs before submitting code.
+- Implemented role-based route protection using React Router v7 and JWT claim verification, conditionally gating admin dashboards and redirecting unauthenticated sessions.
+- Designed accessible, theme-consistent UI components leveraging Tailwind CSS and Lucide icons, providing real-time visual feedback with animated loading states and distinct verdict status badges.
+
+7. RESUME BULLETS — FULL STACK DEVELOPER
+- Built an end-to-end distributed code judge platform from scratch using Go, React 19, PostgreSQL, and Docker, enabling self-hosted code evaluation for C++ and Python programs.
+- Engineered the complete submission lifecycle from frontend CodeMirror dispatch to Go asynchronous queue ingestion, Docker sandbox evaluation, and polling-based verdict delivery.
+- Implemented secure admin problem authoring and testing workflows across the full stack, linking relational PostgreSQL storage with interactive dynamic form components and validation.
+- Bridged frontend state management with backend execution statuses, normalizing API payloads and rendering granular runtime error traces, compiler stderr, and diffed test outputs.
+- Containerized development workflows using Docker Compose for PostgreSQL and programmatic Docker client bindings for runtime execution, streamlining local setup and integration testing.
+
+8. OTHER RELEVANT ROLES — SYSTEMS / DEVOPS / CLOUD INFRASTRUCTURE
+- Containerized untrusted execution environments with strict Linux cgroups (58 MB RAM, 1 CPU core) and complete network isolation (NetworkMode: none) to neutralize sandbox escape vectors.
+- Formulated production deployment architectures for PaaS environments (Railway Docker-in-Docker / VPS) and documented container pooling strategies comparing spawn-per-request vs. pre-warmed container pools.
+- Authored comprehensive integration and hostile security test suites in Go, validating sandbox boundaries against memory bombs (512 MB allocation over 58 MB limit) and infinite loops.
+- Automated database provisioning and migrations using Docker Compose and SQL scripts, defining indexing strategies to support high-throughput read/write loads.
+
+9. SKILLS & ATS KEYWORDS
+- Programming Languages: Go (Golang), TypeScript, JavaScript, SQL, C++, Python, HTML5, CSS3
+- Backend & Systems: Go Chi Router, Moby Docker SDK, RESTful API Design, Goroutines & Channels, Worker Pools, Concurrency Control, JWT Authentication, Bcrypt, Middleware Design, Graceful Panic Recovery
+- Frontend: React 19, TypeScript, Vite, React Router v7, Tailwind CSS, CodeMirror (@uiw/react-codemirror), Component Architecture, State Management, Custom Hooks, Form Handling
+- Database & Storage: PostgreSQL 15, SQL Schema Design, Relational Database Modeling, Database Indexing, Database Migrations, ACID Transactions, Foreign Key Constraints
+- DevOps, Sandbox & Tools: Docker, Docker Compose, Linux cgroups, Container Isolation, Ephemeral Environments, Git, GitHub, PowerShell, Bash, Integration Testing
+- Core Concepts & ATS Keywords: Distributed Systems, Sandboxed Code Execution, Asynchronous Processing, Polling Mechanisms, Resource Containment, Role-Based Access Control (RBAC), Defensive Programming, Software Architecture, System Design
+
+10. LINKS
+- GitHub: https://github.com/Hassan-code1/Codzer.git
+- Live Deployment: Not publicly deployed (Self-hosted / Local Docker deployment via Docker Compose)
+- Documentation & Benchmarks: Available in repository under /docs (API, Architecture, Scaling) and /benchmarks (Load Test Scripts, Pipeline Benchmarks)
