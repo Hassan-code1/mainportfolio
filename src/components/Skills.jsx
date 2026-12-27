@@ -59,14 +59,11 @@ const Skills = () => {
   const [enableCylinder, setEnableCylinder] = useState(false);
 
   useEffect(() => {
-    const mqDesktop = window.matchMedia('(min-width: 1025px)');
     const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setEnableCylinder(mqDesktop.matches && !mqReduced.matches);
+    const update = () => setEnableCylinder(!mqReduced.matches);
     update();
-    mqDesktop.addEventListener('change', update);
     mqReduced.addEventListener('change', update);
     return () => {
-      mqDesktop.removeEventListener('change', update);
       mqReduced.removeEventListener('change', update);
     };
   }, []);
@@ -92,7 +89,7 @@ const Skills = () => {
       {/* Hide outer header when full-screen Cinema cylinder takes over (Step 4 puts it dead-center inside the cylinder!) */}
       {!cinemaMode && (
         <div className="w-full flex flex-col">
-          <SectionHeader id="05" title="SYSTEM_DEPENDENCIES" />
+          <SectionHeader id="03" title="SYSTEM_DEPENDENCIES" />
         </div>
       )}
 
@@ -101,7 +98,7 @@ const Skills = () => {
         <div className="w-full h-full flex flex-col">
           <Suspense
             fallback={
-              <div className="w-screen h-screen bg-[#050505] flex items-center justify-center font-mono text-xs text-[#6E737D] tracking-widest">
+              <div className="w-full h-full bg-[#050505] flex items-center justify-center font-mono text-xs text-[#6E737D] tracking-widest">
                 LOADING_3D_CYLINDER...
               </div>
             }

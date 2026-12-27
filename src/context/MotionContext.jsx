@@ -11,7 +11,9 @@ const MotionContext = createContext({
   cinemaMode: false,
   lenis: null,
   activeChapter: '01_IDENTITY',
+  terminalSettled: false,
   skillsProgressRef: { current: 0 },
+  projectsProgressRef: { current: 0 },
   refresh: () => {},
   pauseScroll: () => {},
   resumeScroll: () => {},
@@ -22,23 +24,22 @@ const MotionContext = createContext({
 export function MotionProvider({ children }) {
   const [cinemaMode, setCinemaMode] = useState(false);
   const [activeChapter, setActiveChapter] = useState('01_IDENTITY');
+  const [terminalSettled, setTerminalSettled] = useState(false);
   const [lenisInstance, setLenisInstance] = useState(null);
 
   const lenisBridgeRef = useRef(null);
   const directorRef = useRef(null);
   const skillsProgressRef = useRef(0);
+  const projectsProgressRef = useRef(0);
   const cinemaElsRef = useRef({ trackEl: null, stageEl: null });
 
-  // Detect desktop + motion preference
+  // Enable 3D Cinema Stage on ALL screen sizes (only disable for prefers-reduced-motion)
   useEffect(() => {
-    const mqDesktop = window.matchMedia(NOOMO_TOKENS.media.isDesktop);
     const mqReduced = window.matchMedia(NOOMO_TOKENS.media.reduceMotion);
-    const update = () => setCinemaMode(mqDesktop.matches && !mqReduced.matches);
+    const update = () => setCinemaMode(!mqReduced.matches);
     update();
-    mqDesktop.addEventListener('change', update);
     mqReduced.addEventListener('change', update);
     return () => {
-      mqDesktop.removeEventListener('change', update);
       mqReduced.removeEventListener('change', update);
     };
   }, []);
@@ -82,14 +83,17 @@ export function MotionProvider({ children }) {
   useEffect(() => {
     if (!cinemaMode) {
       setLenisInstance(null);
+      setTerminalSettled(false);
       return;
     }
 
     const bridge = createLenisBridge({
-      duration: 1.1,
-      wheelMultiplier: 1.1,
+      duration: 0.95,
+      wheelMultiplier: 1.35,
+      touchMultiplier: 1.35,
       smoothWheel: true,
-      syncTouch: false,
+      syncTouch: true,
+      lerp: 0.1,
     });
     lenisBridgeRef.current = bridge;
     setLenisInstance(bridge.lenis);
@@ -102,8 +106,12 @@ export function MotionProvider({ children }) {
         trackEl,
         stageEl,
         onActiveChapterChange: (label) => setActiveChapter(label),
+        onTerminalSettled: (settled) => setTerminalSettled(settled),
         onSkillsProgress: (sp) => {
           skillsProgressRef.current = sp;
+        },
+        onProjectsProgress: (pp) => {
+          projectsProgressRef.current = pp;
         },
       });
       ScrollTrigger.refresh();
@@ -236,7 +244,9 @@ export function MotionProvider({ children }) {
         cinemaMode,
         lenis: lenisInstance,
         activeChapter,
+        terminalSettled,
         skillsProgressRef,
+        projectsProgressRef,
         refresh,
         pauseScroll,
         resumeScroll,

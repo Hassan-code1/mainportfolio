@@ -73,7 +73,7 @@ const CustomCursor = () => {
           borderColor: isHovering ? '#00ADD8' : '#222222',
           rotate: isHovering ? 45 : 0,
         }}
-        transition={{ type: 'spring', stiffness: 200, damping: 20, mass: 0.5 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 26, mass: 0.35 }}
       />
     </>
   );

@@ -1,17 +1,22 @@
 /**
  * Single source of truth for the fixed 3D Cinema Stage scroll timeline.
- * All chapters occupy normalized ranges within TOTAL_SCROLL_VH (0 -> 1).
+ * Order (6 chapters — Logs removed):
+ *   01_IDENTITY (about)
+ *   02_WORK (projects)               <- 01->02 velizardelyanov.dev tilt lock + pixel wipe
+ *   03_SYSTEM_DEPENDENCIES (skills)  <- kept 02->03 void->cylinder transition
+ *   04_TERMINAL_SESSION (terminal)   <- kept 03->04 grid return + arc entry
+ *   05_EDUCATION_NODES (education)   <- 04->05 velizardelyanov.dev tilt lock (-8deg)
+ *   06_CONTACT_NODE (contact)        <- 05->06 velizardelyanov.dev footer mirror (+6deg)
  */
-export const TOTAL_SCROLL_VH = 1150;
+export const TOTAL_SCROLL_VH = 1220;
 
 export const CHAPTERS = [
   { id: 'about', label: '01_IDENTITY', stop: 0.0 },
-  { id: 'terminal', label: '02_TERMINAL_SESSION', stop: 0.165 },
-  { id: 'education', label: '03_EDUCATION_NODES', stop: 0.38 },
-  { id: 'projects', label: '04_ARCHITECTURE_NODES', stop: 0.58 },
-  { id: 'skills', label: '05_SYSTEM_DEPENDENCIES', stop: 0.72 },
-  { id: 'logs', label: '06_LIVE_SERVER_LOGS', stop: 0.896 },
-  { id: 'contact', label: '07_CONTACT_NODE', stop: 1.0 },
+  { id: 'projects', label: '02_WORK', stop: 0.145 },
+  { id: 'skills', label: '03_SYSTEM_DEPENDENCIES', stop: 0.52 },
+  { id: 'terminal', label: '04_TERMINAL_SESSION', stop: 0.69 },
+  { id: 'education', label: '05_EDUCATION_NODES', stop: 0.84 },
+  { id: 'contact', label: '06_CONTACT_NODE', stop: 1.0 },
 ];
 
 export const CHAPTER_STOPS = CHAPTERS.reduce((acc, ch) => {
@@ -20,63 +25,60 @@ export const CHAPTER_STOPS = CHAPTERS.reduce((acc, ch) => {
 }, {});
 
 export const CHAPTER_WINDOWS = {
-  // Very short initial breath so scrolling reacts immediately (no stuck feeling!)
-  about: { start: 0.0, holdEnd: 0.008, exitEnd: 0.15 },
-  // Overlaps smoothly with Hero exiting down along the same 3D carousel drum
-  terminal: { enterStart: 0.008, holdStart: 0.15, holdEnd: 0.185, arcEnd: 0.215, exitEnd: 0.262 },
-  // Step 2: Grid opens -> Terminal flies PAST camera (zoom IN & fade) -> Title zooms IN from deep grid & rises -> 2 cards pure fade-in after title lands
-  education: {
-    enterStart: 0.242,
-    titleZoomEnd: 0.288,
-    titleRiseEnd: 0.322,
-    card0Start: 0.326,
-    card0End: 0.356,
-    card1Start: 0.340,
-    card1End: 0.370,
-    holdStart: 0.370,
-    holdEnd: 0.398,
-    exitEnd: 0.432,
+  // 01 IDENTITY: linear 1:1 scrub from first pixel -> locks tilted/blurred behind Work until Skills void
+  about: {
+    start: 0.0,
+    holdEnd: 0.004,
+    tiltEnd: 0.11,
+    bgHoldEnd: 0.39,
+    fadeOutEnd: 0.43,
   },
-  // Step 3: Title enters FROM BELOW -> Card 0 rises/scales/locks -> Card 1 -> Card 2 -> clears to blank #050505 void
+  // 02 WORK / PROJECTS: rises linearly from below concurrently (finishing just after Hero locks) -> bottom-docked 3-project showcase -> clears to #050505 void
   projects: {
-    enterStart: 0.422,
-    titleEnd: 0.456,
-    filtersStart: 0.440,
-    filtersEnd: 0.466,
-    card0Start: 0.458,
-    card0End: 0.496,
-    card1Start: 0.496,
-    card1End: 0.532,
-    card2Start: 0.532,
-    card2End: 0.568,
-    pageStart: 0.558,
-    pageEnd: 0.576,
-    holdStart: 0.570,
-    holdEnd: 0.592,
-    exitEnd: 0.620,
-    voidEnd: 0.635,
+    enterStart: 0.004,
+    enterEnd: 0.122,
+    holdStart: 0.122,
+    holdEnd: 0.39,
+    exitEnd: 0.435,
+    voidEnd: 0.45,
   },
-  skills: { enterStart: 0.632, holdStart: 0.665, holdEnd: 0.775, exitEnd: 0.812 },
-  logs: {
-    enterStart: 0.792,
-    expandEnd: 0.830,
-    entriesStart: 0.824,
-    entriesEnd: 0.896,
-    holdStart: 0.892,
-    holdEnd: 0.916,
-    exitEnd: 0.945,
+  // 03 SYSTEM_DEPENDENCIES: exact existing void -> full-screen 3D Cylinder -> exit
+  skills: {
+    enterStart: 0.445,
+    holdStart: 0.482,
+    holdEnd: 0.595,
+    exitEnd: 0.635,
   },
-  contact: { enterStart: 0.916, holdStart: 0.965, end: 1.0 },
+  // 04 TERMINAL_SESSION: kept existing 03->04 entry; recedes counter-clockwise (-8deg) & locks behind Education
+  terminal: {
+    enterStart: 0.614,
+    holdStart: 0.672,
+    holdEnd: 0.71,
+    tiltEnd: 0.818,
+  },
+  // 05 EDUCATION_NODES: rises linearly from below over tilted Terminal; recedes clockwise (+6deg) & locks behind Contact
+  education: {
+    enterStart: 0.71,
+    enterEnd: 0.832,
+    holdStart: 0.832,
+    holdEnd: 0.875,
+    tiltEnd: 0.992,
+  },
+  // 06 CONTACT_NODE: slides linearly up from below over tilted Education & Terminal (transparent background!)
+  contact: {
+    enterStart: 0.875,
+    enterEnd: 1.0,
+    end: 1.0,
+  },
 };
 
 export function getActiveChapter(progress) {
-  if (progress < 0.115) return CHAPTERS[0];
-  if (progress < 0.24) return CHAPTERS[1];
-  if (progress < 0.422) return CHAPTERS[2];
-  if (progress < 0.628) return CHAPTERS[3];
-  if (progress < 0.80) return CHAPTERS[4];
-  if (progress < 0.925) return CHAPTERS[5];
-  return CHAPTERS[6];
+  if (progress < 0.09) return CHAPTERS[0];
+  if (progress < 0.435) return CHAPTERS[1];
+  if (progress < 0.625) return CHAPTERS[2];
+  if (progress < 0.765) return CHAPTERS[3];
+  if (progress < 0.925) return CHAPTERS[4];
+  return CHAPTERS[5];
 }
 
 export function progressToScrollY(progress) {

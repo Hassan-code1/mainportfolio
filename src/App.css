@@ -34,3 +34,24 @@
         transform: translateX(200%);
     }
 }
+
+@keyframes workTicker {
+    0% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.work-ticker-track {
+    display: flex;
+    width: max-content;
+    animation: workTicker 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .work-ticker-track {
+        animation: none;
+    }
+}

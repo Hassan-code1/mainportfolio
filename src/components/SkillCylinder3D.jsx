@@ -186,7 +186,7 @@ const SkillCylinder3D = ({
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.setSize(width, height, false);
     renderer.setClearColor(0x050505, 0);
 
@@ -194,8 +194,15 @@ const SkillCylinder3D = ({
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x050505, 0.068);
 
-    // Camera
-    const camera = new THREE.PerspectiveCamera(58, width / height, 0.1, 80);
+    // Camera (widen FOV slightly on portrait/narrow screens so cylinder stays framed identically)
+    const getResponsiveFov = (w, h) => {
+      const aspect = w / Math.max(1, h);
+      if (aspect < 0.65) return 78;
+      if (aspect < 0.85) return 72;
+      if (aspect < 1.1) return 64;
+      return 58;
+    };
+    const camera = new THREE.PerspectiveCamera(getResponsiveFov(width, height), width / height, 0.1, 80);
     camera.position.set(0, 6.2, 16.5);
     camera.lookAt(0, 0, 0);
 
@@ -597,8 +604,10 @@ const SkillCylinder3D = ({
       if (disposed) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
+      camera.fov = getResponsiveFov(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.setSize(w, h, false);
       updateFromProgress(state.progress);
     };
@@ -621,7 +630,7 @@ const SkillCylinder3D = ({
     <div className="w-full h-full">
     <div
       ref={containerRef}
-      className={`relative w-screen h-screen flex flex-col justify-between overflow-hidden bg-[#050505] ${
+      className={`relative w-full h-full flex flex-col justify-between overflow-hidden bg-[#050505] ${
         isCinema ? 'border-0' : 'border border-[#222222]'
       }`}
     >
@@ -650,19 +659,19 @@ const SkillCylinder3D = ({
         >
           <div
             ref={povTitleRef}
-            className="flex flex-col items-center text-center will-change-transform origin-center select-none"
+            className="flex flex-col items-center text-center will-change-transform origin-center select-none px-4"
             style={{ opacity: 0, transform: 'translate3d(0, 18px, 0) scale(0.82)' }}
           >
-            <span className="font-mono text-xs md:text-sm tracking-[0.35em] text-[#00ADD8] mb-2">
-              [05] // SYSTEM_LAYER
+            <span className="font-mono text-[10px] sm:text-xs md:text-sm tracking-[0.28em] sm:tracking-[0.35em] text-[#00ADD8] mb-2">
+              [03] // SYSTEM_LAYER
             </span>
-            <h2 className="font-mono font-bold text-[#EDEDED] text-3xl md:text-5xl xl:text-6xl tracking-[0.14em] uppercase drop-shadow-[0_0_28px_rgba(0,173,216,0.35)]">
+            <h2 className="font-mono font-bold text-[#EDEDED] text-xl sm:text-3xl md:text-5xl xl:text-6xl tracking-[0.1em] sm:tracking-[0.14em] uppercase drop-shadow-[0_0_28px_rgba(0,173,216,0.35)]">
               SYSTEM_DEPENDENCIES
             </h2>
-            <div className="mt-3 flex items-center gap-3 font-mono text-[10px] tracking-[0.28em] text-[#6E737D]">
-              <span className="w-8 h-px bg-[#00ADD8]/60" />
+            <div className="mt-3 flex items-center gap-3 font-mono text-[9px] sm:text-[10px] tracking-[0.22em] sm:tracking-[0.28em] text-[#6E737D]">
+              <span className="w-6 sm:w-8 h-px bg-[#00ADD8]/60" />
               <span>SCROLL_TO_ENTER</span>
-              <span className="w-8 h-px bg-[#00ADD8]/60" />
+              <span className="w-6 sm:w-8 h-px bg-[#00ADD8]/60" />
             </div>
           </div>
         </div>
@@ -673,7 +682,7 @@ const SkillCylinder3D = ({
         <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
           <div
             ref={gameCardRef}
-            className="will-change-transform origin-center max-w-md w-[90%] bg-[#0E0E11]/80 backdrop-blur-md border border-[#00ADD8]/60 shadow-[0_0_40px_rgba(0,173,216,0.16)] p-6 flex flex-col gap-4 relative"
+            className="will-change-transform origin-center max-w-md w-[90%] bg-[#0E0E11]/85 backdrop-blur-md border border-[#00ADD8]/60 shadow-[0_0_40px_rgba(0,173,216,0.16)] p-4 sm:p-6 flex flex-col gap-3 sm:gap-4 relative"
             style={{ opacity: 0, transform: 'translate3d(0, 28px, 0) scale(0.55)', pointerEvents: 'none' }}
           >
             {/* Inner subtle corner ticks */}
@@ -720,27 +729,27 @@ const SkillCylinder3D = ({
 
       {/* Top HUD Overlay */}
       <div
-        className={`relative z-10 pointer-events-none flex items-center justify-between px-6 ${
-          isCinema ? 'pt-[72px]' : 'pt-20 md:pt-24'
-        } pb-6 bg-gradient-to-b from-[#050505]/85 via-[#050505]/35 to-transparent font-mono text-[10px] md:text-xs tracking-widest`}
+        className={`relative z-10 pointer-events-none flex items-center justify-between gap-2 px-3.5 sm:px-6 ${
+          isCinema ? 'pt-[64px] sm:pt-[72px]' : 'pt-20 md:pt-24'
+        } pb-5 sm:pb-6 bg-gradient-to-b from-[#050505]/85 via-[#050505]/35 to-transparent font-mono text-[9px] sm:text-[10px] md:text-xs tracking-wider sm:tracking-widest`}
       >
-        <div className="flex items-center gap-3 text-[#EDEDED]">
-          <span className="w-1.5 h-1.5 bg-[#00ADD8] animate-pulse" />
-          <span className="text-[#6E737D]">[05]</span>
-          <span>SYSTEM_DEPENDENCIES</span>
+        <div className="flex items-center gap-2 sm:gap-3 text-[#EDEDED] min-w-0">
+          <span className="w-1.5 h-1.5 bg-[#00ADD8] animate-pulse shrink-0" />
+          <span className="text-[#6E737D]">[03]</span>
+          <span className="truncate">SYSTEM_DEPENDENCIES</span>
           <span className="hidden sm:inline text-[#222222]">|</span>
           <span className="hidden sm:inline text-[#00ADD8]">{activeLayer}</span>
         </div>
-        <div className="flex items-center gap-3 text-[#6E737D]">
+        <div className="flex items-center gap-2 sm:gap-3 text-[#6E737D] shrink-0">
           <span className="hidden md:inline">{phaseLabel}</span>
-          <span className="px-2 py-0.5 border border-[#222222] bg-[#0E0E11]/90 text-[#00ADD8]">
+          <span className="px-1.5 sm:px-2 py-0.5 border border-[#222222] bg-[#0E0E11]/90 text-[#00ADD8] whitespace-nowrap">
             DEPTH: {String(depthPct).padStart(3, '0')}%
           </span>
         </div>
       </div>
 
       {/* Bottom HUD Depth Bar & Legend */}
-      <div className="relative z-10 pointer-events-none flex flex-col gap-2 px-6 pt-8 pb-24 bg-gradient-to-t from-[#050505]/85 via-[#050505]/35 to-transparent font-mono text-[10px] tracking-widest text-[#6E737D]">
+      <div className="relative z-10 pointer-events-none flex flex-col gap-2 px-3.5 sm:px-6 pt-6 sm:pt-8 pb-[84px] sm:pb-24 bg-gradient-to-t from-[#050505]/85 via-[#050505]/35 to-transparent font-mono text-[9px] sm:text-[10px] tracking-wider sm:tracking-widest text-[#6E737D]">
         <div className="flex items-center justify-between">
           <span>
             RING_MOTION: <span className="text-[#EDEDED]">ALTERNATING CW ↻ / CCW ↺</span>

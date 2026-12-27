@@ -5,7 +5,6 @@ import Terminal from './components/Terminal';
 import Education from './components/Education';
 import Projects from './components/Projects';
 import Skills from './components/Skills';
-import Logs from './components/Logs';
 import Contact from './components/Contact';
 import ActionDock from './components/ActionDock';
 import Preloader from './components/Preloader';
@@ -18,17 +17,23 @@ import './App.css';
 
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
 
-function CinemaScene({ id, fullBleed = false, className = '', children }) {
+function CinemaScene({ id, fullBleed = false, alignBottom = false, className = '', children }) {
   return (
     <div
       data-cinema-scene={id}
       className={`absolute inset-0 w-full h-full flex flex-col items-center overflow-hidden ${
-        fullBleed ? 'justify-center' : 'px-5 sm:px-6 md:px-12 pt-[84px] pb-[100px]'
+        fullBleed
+          ? 'justify-center'
+          : 'px-4 sm:px-6 md:px-8 lg:px-10 pt-[74px] sm:pt-[80px] lg:pt-[82px] pb-[88px] sm:pb-[96px]'
       } ${className}`}
     >
       <div
-        className={`w-full flex flex-col justify-center ${
-          fullBleed ? 'h-full' : 'max-w-[1440px] mx-auto my-auto'
+        className={`w-full flex flex-col ${
+          fullBleed
+            ? 'h-full justify-center'
+            : alignBottom
+              ? 'h-full max-w-[1600px] mx-auto justify-end'
+              : 'max-w-[1440px] mx-auto my-auto justify-center min-h-0'
         }`}
       >
         {children}
@@ -66,10 +71,18 @@ function PortfolioShell({ onOpenProjects }) {
           <main
             ref={stageRef}
             id="cinema-stage"
-            className="fixed inset-0 z-10 w-screen h-screen overflow-hidden bg-transparent"
+            className="fixed inset-0 z-10 w-full h-[100dvh] overflow-hidden bg-transparent"
           >
             <CinemaScene id="about">
               <Hero />
+            </CinemaScene>
+
+            <CinemaScene id="projects" alignBottom className="!px-3.5 sm:!px-6 md:!px-8 !pt-[66px] sm:!pt-[78px] !pb-[90px] sm:!pb-[108px]">
+              <Projects onOpenProjects={onOpenProjects} />
+            </CinemaScene>
+
+            <CinemaScene id="skills" fullBleed>
+              <Skills />
             </CinemaScene>
 
             <CinemaScene id="terminal">
@@ -80,19 +93,7 @@ function PortfolioShell({ onOpenProjects }) {
               <Education />
             </CinemaScene>
 
-            <CinemaScene id="projects" className="!pt-[74px] !pb-[96px]">
-              <Projects onOpenProjects={onOpenProjects} />
-            </CinemaScene>
-
-            <CinemaScene id="skills" fullBleed>
-              <Skills />
-            </CinemaScene>
-
-            <CinemaScene id="logs" className="bg-[#050505]">
-              <Logs />
-            </CinemaScene>
-
-            <CinemaScene id="contact" className="bg-[#050505] border-b border-[#00ADD8]/25">
+            <CinemaScene id="contact" fullBleed className="bg-transparent">
               <Contact />
             </CinemaScene>
           </main>
@@ -101,11 +102,10 @@ function PortfolioShell({ onOpenProjects }) {
         /* MOBILE / TABLET / REDUCED-MOTION CLEAN VERTICAL FLOW */
         <main className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 pt-24 pb-28 flex flex-col gap-16 md:gap-24 overflow-x-hidden">
           <Hero />
-          <Terminal />
-          <Education />
           <Projects onOpenProjects={onOpenProjects} />
           <Skills />
-          <Logs />
+          <Terminal />
+          <Education />
           <Contact />
         </main>
       )}

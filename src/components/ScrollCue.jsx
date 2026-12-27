@@ -10,7 +10,7 @@ const ScrollCue = () => {
     <div
       data-motion="scroll-cue"
       aria-hidden="true"
-      className="fixed bottom-6 right-6 z-40 hidden lg:flex flex-col items-center gap-2 pointer-events-none font-mono text-[10px] tracking-[0.2em] text-[#6E737D] uppercase"
+      className="fixed bottom-4 sm:bottom-6 right-3 sm:right-6 z-40 flex flex-col items-center gap-1.5 sm:gap-2 pointer-events-none font-mono text-[9px] sm:text-[10px] tracking-[0.16em] sm:tracking-[0.2em] text-[#6E737D] uppercase"
     >
       <span data-motion-part="cue-text">SCROLL</span>
       <div

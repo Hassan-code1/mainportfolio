@@ -3,11 +3,10 @@ import { useMotion } from '../context/MotionContext';
 
 const navItems = [
   { id: 'about', label: 'IDENTITY', short: 'ABOUT' },
-  { id: 'terminal', label: 'SESSION', short: 'TERM' },
-  { id: 'education', label: 'NODES', short: 'EDU' },
   { id: 'projects', label: 'WORK', short: 'WORK' },
   { id: 'skills', label: 'DEPENDENCIES', short: 'STACK' },
-  { id: 'logs', label: 'LOGS', short: 'LOGS' },
+  { id: 'terminal', label: 'SESSION', short: 'TERM' },
+  { id: 'education', label: 'NODES', short: 'EDU' },
   { id: 'contact', label: 'CONTACT', short: 'PING' },
 ];
 
@@ -34,12 +33,11 @@ const Navbar = ({ onNavigateHome = null, isProjectsPage = false }) => {
 
     const sections = [
       { id: 'about', name: '01_IDENTITY' },
-      { id: 'terminal', name: '02_TERMINAL_SESSION' },
-      { id: 'education', name: '03_EDUCATION_NODES' },
-      { id: 'projects', name: '04_ARCHITECTURE_NODES' },
-      { id: 'skills', name: '05_SYSTEM_DEPENDENCIES' },
-      { id: 'logs', name: '06_LIVE_SERVER_LOGS' },
-      { id: 'contact', name: '07_CONTACT_NODE' },
+      { id: 'projects', name: '02_WORK' },
+      { id: 'skills', name: '03_SYSTEM_DEPENDENCIES' },
+      { id: 'terminal', name: '04_TERMINAL_SESSION' },
+      { id: 'education', name: '05_EDUCATION_NODES' },
+      { id: 'contact', name: '06_CONTACT_NODE' },
     ];
 
     const observer = new IntersectionObserver(

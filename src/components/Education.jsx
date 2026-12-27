@@ -12,7 +12,7 @@ const EducationNode = ({ id, type, title, subtitle, years, status, statusColor, 
       <div
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`relative border p-6 font-mono text-sm transition-all duration-300 w-full ${
+        className={`relative border p-4 sm:p-6 font-mono text-xs sm:text-sm transition-all duration-300 w-full ${
           isHovered
             ? 'bg-[#0E0E11] border-[#00ADD8] shadow-[0_0_15px_rgba(0,173,216,0.15)]'
             : 'bg-[#050505] border-[#222222]'
@@ -36,8 +36,8 @@ const EducationNode = ({ id, type, title, subtitle, years, status, statusColor, 
           )}
         </div>
 
-        <div className="flex flex-col gap-1 mb-6">
-          <h3 className={`text-xl font-bold transition-colors ${isHovered ? 'text-[#00ADD8]' : 'text-[#EDEDED]'}`}>
+        <div className="flex flex-col gap-0.5 sm:gap-1 mb-3 sm:mb-6">
+          <h3 className={`text-base sm:text-xl font-bold transition-colors ${isHovered ? 'text-[#00ADD8]' : 'text-[#EDEDED]'}`}>
             {title}
           </h3>
           <span className="text-[#659AD2]">{subtitle}</span>
@@ -69,11 +69,11 @@ const Education = () => {
       id="education"
       className="w-full flex flex-col"
     >
-      <div data-cinema-inner className="w-full flex flex-col gap-6">
+      <div data-cinema-inner className="w-full flex flex-col gap-3 sm:gap-6">
         <div data-edu-title className="w-full will-change-transform origin-left">
-          <SectionHeader id="03" title="EDUCATION_NODES" />
+          <SectionHeader id="05" title="EDUCATION_NODES" />
         </div>
-        <div className="flex flex-col md:flex-row gap-6 w-full">
+        <div className="flex flex-col md:flex-row gap-3 sm:gap-6 w-full">
           <EducationNode
             cardIndex={0}
             id="NODE_01"

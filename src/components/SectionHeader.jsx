@@ -2,7 +2,7 @@ import React from 'react';
 
 const SectionHeader = ({ id, title }) => {
   return (
-    <div className="flex flex-col gap-2 w-full mb-6 md:mb-8" data-motion-tag>
+    <div className="flex flex-col gap-1.5 sm:gap-2 w-full mb-3 sm:mb-4 lg:mb-5 xl:mb-7" data-motion-tag>
       <h2 className="font-mono text-[#EDEDED] font-bold tracking-widest text-sm md:text-base uppercase">
         <span className="text-[#6E737D] mr-3">[{id}]</span>
         {title}
